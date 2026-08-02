@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SamatNext UI design graph record",
+  "type": "object",
+  "required": ["id", "prompt", "design"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "prompt": {"type": "string"},
+    "design": {
+      "type": "object",
+      "required": ["nodes", "edges"],
+      "properties": {
+        "nodes": {"type": "array", "items": {"type": "object", "required": ["id", "type"]}},
+        "edges": {"type": "array", "items": {"type": "object", "required": ["source", "target"]}}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

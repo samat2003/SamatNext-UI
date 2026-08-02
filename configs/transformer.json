@@ -1,0 +1,16 @@
+{
+  "ce_chunk_size": 4096,
+  "chunk_size": 64,
+  "d_model": 1024,
+  "ffn_dim": 4016,
+  "head_dim": 64,
+  "initializer_std": 0.02,
+  "kv_compression_dim": 512,
+  "max_seq_len": 4096,
+  "model_type": "transformer",
+  "num_heads": 16,
+  "num_layers": 24,
+  "rms_norm_eps": 1e-06,
+  "rope_theta": 10000.0,
+  "vocab_size": 32000
+}

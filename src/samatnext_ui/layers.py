@@ -97,7 +97,10 @@ class CausalSelfAttention(nn.Module):
     def forward(self, x: Tensor, attention_mask: Tensor | None = None) -> Tensor:
         q, k = self.rope(self._heads(self.q_proj(x)), self._heads(self.k_proj(x)))
         v = self._heads(self.v_proj(x))
-        attn_mask = None if attention_mask is None else attention_mask[:, None, None, :].bool()
+        attn_mask = None
+        if attention_mask is not None:
+            causal = torch.ones(x.shape[1], x.shape[1], dtype=torch.bool, device=x.device).tril()
+            attn_mask = causal[None, None] & attention_mask[:, None, None, :].bool()
         out = F.scaled_dot_product_attention(
             q, k, v, attn_mask=attn_mask, is_causal=attn_mask is None
         )
@@ -129,6 +132,9 @@ class CompressedAttention(nn.Module):
         k_raw, v_raw = self.kv_proj(self.c_proj(x)).chunk(2, dim=-1)
         q, k = self.rope(self._heads(self.q_proj(x)), self._heads(k_raw))
         v = self._heads(v_raw)
-        mask = None if attention_mask is None else attention_mask[:, None, None, :].bool()
+        mask = None
+        if attention_mask is not None:
+            causal = torch.ones(x.shape[1], x.shape[1], dtype=torch.bool, device=x.device).tril()
+            mask = causal[None, None] & attention_mask[:, None, None, :].bool()
         out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask, is_causal=mask is None)
         return cast(Tensor, self.out_proj(out.transpose(1, 2).contiguous().view_as(x)))

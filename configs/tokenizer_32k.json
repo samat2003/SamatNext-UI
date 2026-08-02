@@ -1,0 +1,9 @@
+{
+  "type": "byte_level_bpe",
+  "vocab_size": 32000,
+  "min_frequency": 2,
+  "special_tokens": ["<pad>", "<bos>", "<eos>", "<unk>"],
+  "add_prefix_space": false,
+  "remote_downloads": false,
+  "training_order": "manifest_shard_order_then_line_order"
+}

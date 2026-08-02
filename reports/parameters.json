@@ -1,0 +1,19 @@
+{
+  "absolute_difference": 184128,
+  "constraints": {
+    "maximum_parameters": 437000000,
+    "maximum_relative_difference": 0.005,
+    "minimum_parameters": 428000000
+  },
+  "percentage_difference": 0.042872205287676296,
+  "relative_difference": 0.00042872205287676295,
+  "schema_version": 1,
+  "tied_embedding_identity": {
+    "hybrid": true,
+    "transformer": true
+  },
+  "unique_parameters": {
+    "hybrid": 429388992,
+    "transformer": 429573120
+  }
+}
