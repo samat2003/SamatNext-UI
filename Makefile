@@ -16,5 +16,5 @@ parameters:
 	python scripts/count_parameters.py
 
 smoke:
-	python scripts/run_smoke.py --model hybrid --steps 5 --device cpu --dtype float32
-	python scripts/run_smoke.py --model transformer --steps 5 --device cpu --dtype float32
+	python scripts/run_smoke.py --model hybrid --steps 5 --device cpu --dtype float32 --output artifacts/cpu/hybrid
+	python scripts/run_smoke.py --model transformer --steps 5 --device cpu --dtype float32 --output artifacts/cpu/transformer

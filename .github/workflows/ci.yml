@@ -20,6 +20,7 @@ jobs:
       - run: ruff check .
       - run: mypy src
       - run: pytest -q
+      - run: python scripts/validate_environment.py
       - run: python scripts/count_parameters.py
-      - run: python scripts/run_smoke.py --model hybrid --steps 5 --device cpu --dtype float32
-      - run: python scripts/run_smoke.py --model transformer --steps 5 --device cpu --dtype float32
+      - run: python scripts/run_smoke.py --model hybrid --steps 5 --device cpu --dtype float32 --output artifacts/cpu/hybrid
+      - run: python scripts/run_smoke.py --model transformer --steps 5 --device cpu --dtype float32 --output artifacts/cpu/transformer
