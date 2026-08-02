@@ -83,8 +83,8 @@ named to prevent synthetic results from being confused with the research experim
 The package shares model initialization, tokenizer format, deterministic packing,
 AdamW trainer, seeding, exact loss, and greedy generation across architectures.
 Checkpoint reload tests require bit-identical logits. Deterministic algorithms are
-requested from PyTorch with warnings enabled because cross-platform kernel-level
-determinism still depends on the installed PyTorch/CUDA stack. Real research runs must
+required from PyTorch and cuBLAS receives a deterministic workspace configuration;
+cross-platform numerical identity still depends on the installed PyTorch/CUDA stack. Real research runs must
 record corpus identity, tokenizer artifact hash, dependency versions, hardware, seeds,
 and telemetry; none of these can be inferred from a smoke test.
 
