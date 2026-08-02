@@ -97,7 +97,8 @@ class DeltaNet(nn.Module):
             recurrent = torch.stack(outputs, dim=2).transpose(1, 2).reshape_as(x)
         else:
             recurrent = x.new_zeros(x.shape)
-        gated = self.out_proj(recurrent.to(x.dtype)) * torch.sigmoid(self.residual_gate)
+        projected = self.out_proj(recurrent.to(x.dtype))
+        gated = projected * torch.sigmoid(self.residual_gate).to(projected.dtype)
         return gated, state
 
     def chunk_parallel(
@@ -150,7 +151,8 @@ class DeltaNet(nn.Module):
             recurrent = torch.cat(outputs, dim=2).transpose(1, 2).reshape_as(x)
         else:
             recurrent = x.new_zeros(x.shape)
-        gated = self.out_proj(recurrent.to(x.dtype)) * torch.sigmoid(self.residual_gate)
+        projected = self.out_proj(recurrent.to(x.dtype))
+        gated = projected * torch.sigmoid(self.residual_gate).to(projected.dtype)
         return gated, state
 
     def forward(

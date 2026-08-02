@@ -36,6 +36,8 @@ class UIRecord:
         node_ids = {node.get("id") for node in nodes if isinstance(node.get("id"), str)}
         if len(node_ids) != len(nodes):
             raise ValueError("each node needs a unique string id")
+        if not all(isinstance(node.get("type"), str) and node["type"] for node in nodes):
+            raise ValueError("each node needs a non-empty string type")
         for edge in edges:
             if edge.get("source") not in node_ids or edge.get("target") not in node_ids:
                 raise ValueError("edge endpoints must reference nodes")
@@ -90,9 +92,9 @@ def pack_causal_sequences(
     rows: list[list[int]] = []
     labels: list[list[int]] = []
     masks: list[list[bool]] = []
-    stride = sequence_length + 1
+    stride = sequence_length
     for start in range(0, len(stream), stride):
-        window = stream[start : start + stride]
+        window = stream[start : start + sequence_length + 1]
         if len(window) < 2:
             continue
         valid = len(window) - 1

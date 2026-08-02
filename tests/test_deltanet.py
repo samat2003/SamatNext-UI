@@ -49,3 +49,12 @@ def test_padding_does_not_change_final_state() -> None:
     _, padded_state = module.chunk_parallel(x, mask)
     _, prefix_state = module.chunk_parallel(x[:, :3])
     torch.testing.assert_close(padded_state, prefix_state)
+
+
+def test_recurrent_state_remains_fp32_under_bf16_autocast() -> None:
+    module = make_delta()
+    x = torch.randn(1, 5, 16)
+    with torch.autocast("cpu", dtype=torch.bfloat16):
+        output, state = module.chunk_parallel(x)
+    assert output.dtype == torch.bfloat16
+    assert state.dtype == torch.float32

@@ -1,10 +1,20 @@
 import json
+from pathlib import Path
 
 import pytest
 import torch
 
 from samatnext_ui.data import UIRecord, pack_causal_sequences, read_manifest
 from samatnext_ui.tokenizer import ByteBPETokenizer, train_byte_bpe
+
+FIXTURE_TOKENIZER = Path(__file__).parent / "fixtures" / "tiny_tokenizer.json"
+
+
+def test_committed_tiny_fixture_tokenizer() -> None:
+    tokenizer = ByteBPETokenizer.load(FIXTURE_TOKENIZER)
+    assert tokenizer.vocab_size == 320
+    sample = "fixture UI 🟦"
+    assert tokenizer.decode(tokenizer.encode(sample)) == sample
 
 
 def test_tokenizer_determinism_and_unicode_round_trip(tmp_path) -> None:
@@ -31,6 +41,8 @@ def test_deterministic_causal_packing_and_partial_padding() -> None:
     )
     assert first.input_ids.shape == first.labels.shape == first.attention_mask.shape
     assert first.labels[~first.attention_mask].eq(-100).all()
+    # Windows overlap by one stream token so no next-token target is skipped.
+    assert first.labels[0, -1] == first.input_ids[1, 0]
 
 
 def test_ui_schema_and_manifest(tmp_path) -> None:
