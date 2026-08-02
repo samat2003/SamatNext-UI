@@ -57,15 +57,11 @@ def _record(index: int, rng: random.Random, split: str) -> UIRecord:
     graph = {
         "attributes": attributes,
         "edges": [
-            {"source": "root", "target": f"component-{component}"}
-            for component in range(count)
+            {"source": "root", "target": f"component-{component}"} for component in range(count)
         ],
         "nodes": [
             {"id": "root", "type": "page"},
-            *[
-                {"id": f"component-{component}", "type": "component"}
-                for component in range(count)
-            ],
+            *[{"id": f"component-{component}", "type": "component"} for component in range(count)],
         ],
     }
     value = {

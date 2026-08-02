@@ -47,7 +47,11 @@ class UIRecord:
                 "input": {"prompt": value.get("prompt"), "constraints": {}},
                 "target": {
                     "serialization": "design-graph-v1",
-                    "text": f"<design>{json.dumps(design, sort_keys=True, separators=(',', ':'))}</design>",
+                    "text": (
+                        "<design>"
+                        + json.dumps(design, sort_keys=True, separators=(",", ":"))
+                        + "</design>"
+                    ),
                 },
                 "metadata": {"source": "legacy", "split": "unspecified"},
             }

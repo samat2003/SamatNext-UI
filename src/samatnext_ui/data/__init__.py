@@ -8,6 +8,7 @@ from samatnext_ui.tokenization import ByteBPETokenizer
 def tokenize_records(records: list[UIRecord], tokenizer: ByteBPETokenizer) -> list[list[int]]:
     return [tokenizer.encode(record.canonical_text()) for record in records]
 
+
 __all__ = [
     "TASKS",
     "PackedBatch",
