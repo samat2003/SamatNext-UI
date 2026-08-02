@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: mypy src
+      - run: pytest -q
+      - run: python scripts/count_parameters.py
+      - run: python scripts/run_smoke.py --model hybrid --steps 5 --device cpu --dtype float32
+      - run: python scripts/run_smoke.py --model transformer --steps 5 --device cpu --dtype float32
