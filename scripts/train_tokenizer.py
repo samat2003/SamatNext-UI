@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Train a deterministic byte-level BPE tokenizer from a production manifest."""
+"""Train deterministic local byte-BPE artifacts from ordered manifest shards."""
 
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
-from samatnext_ui.data import read_manifest
-from samatnext_ui.tokenizer import train_byte_bpe
+from samatnext_ui.tokenization import TokenizerConfig, train_tokenizer_artifacts
 
 
 def main() -> None:
@@ -17,15 +17,13 @@ def main() -> None:
     parser.add_argument("--vocab-size", type=int, default=32_000)
     parser.add_argument("--min-frequency", type=int, default=2)
     args = parser.parse_args()
-    records, _ = read_manifest(args.data_manifest)
-    tokenizer = train_byte_bpe(
-        (record.canonical_text() for record in records),
-        args.vocab_size,
-        min_frequency=args.min_frequency,
-    )
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    tokenizer.save(args.output)
-    print(f"saved deterministic {tokenizer.vocab_size}-token byte BPE to {args.output}")
+    manifest = json.loads(args.data_manifest.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("shards"), list):
+        raise ValueError("manifest must contain an ordered shards list")
+    paths = [args.data_manifest.parent / shard for shard in manifest["shards"]]
+    config = TokenizerConfig(args.vocab_size, args.min_frequency)
+    result = train_tokenizer_artifacts(paths, args.output, config)
+    print(json.dumps(result, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

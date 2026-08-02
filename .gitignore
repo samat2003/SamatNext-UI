@@ -11,8 +11,9 @@ htmlcov/
 dist/
 build/
 checkpoints/
-data/
+/data/
 telemetry*.jsonl
+artifacts/
 *.pt
 *.pth
 *.bin

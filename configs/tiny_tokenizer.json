@@ -1,8 +1,9 @@
 {
   "type": "byte_level_bpe",
-  "vocab_size": 320,
+  "vocab_size": 512,
   "min_frequency": 1,
-  "special_tokens": ["<pad>", "<bos>", "<eos>", "<unk>"],
+  "special_tokens": ["<pad>", "<bos>", "<eos>", "<unk>", "<sep>", "<user>", "<assistant>", "<design>", "</design>", "<component>", "</component>", "<property>", "</property>", "<edit>", "</edit>"],
+  "graph_control_range": ["<graph_000>", "<graph_063>"],
   "add_prefix_space": false,
   "remote_downloads": false,
   "fixture": true
