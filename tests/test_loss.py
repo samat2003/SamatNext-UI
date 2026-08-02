@@ -60,3 +60,15 @@ def test_bf16_forward_and_validation() -> None:
     assert loss.dtype == torch.float32 and torch.isfinite(loss)
     with pytest.raises(ValueError):
         streamed_cross_entropy(hidden, labels[:, :-1], output_weight=weight)
+
+
+def test_tied_embedding_output_weight_receives_finite_gradient() -> None:
+    embedding = torch.nn.Embedding(19, 6)
+    input_ids = torch.randint(0, 19, (2, 5))
+    labels = input_ids.clone()
+    loss = streamed_cross_entropy(
+        embedding(input_ids), labels, output_weight=embedding.weight, block_vocab=7
+    )
+    loss.backward()
+    assert embedding.weight.grad is not None
+    assert torch.isfinite(embedding.weight.grad).all()

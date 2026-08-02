@@ -137,6 +137,8 @@ def run(args: argparse.Namespace) -> int:
             "sequence_length": corpus.sequence_length,
         },
         "parameter_count": trainer.parameter_count,
+        "config_hash": trainer.config_hash,
+        "git_commit_sha": trainer.git_sha,
         "final_loss": result.losses[-1],
         "finite_losses": all(torch.isfinite(torch.tensor(result.losses))),
         "finite_gradients": all(record.finite_gradient for record in result.records),

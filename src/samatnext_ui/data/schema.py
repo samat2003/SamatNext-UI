@@ -53,7 +53,12 @@ class UIRecord:
                         + "</design>"
                     ),
                 },
-                "metadata": {"source": "legacy", "split": "unspecified"},
+                "metadata": {
+                    "source": "legacy",
+                    "license": "unspecified",
+                    "quality_score": 0.0,
+                    "split": "unspecified",
+                },
             }
         record_id, task = value.get("id"), value.get("task")
         if not isinstance(record_id, str) or not record_id:
@@ -73,6 +78,9 @@ class UIRecord:
         score = metadata.get("quality_score")
         if score is not None and (not isinstance(score, (int, float)) or not 0 <= score <= 1):
             raise ValueError("metadata.quality_score must be in [0,1]")
+        for field in ("source", "license", "split"):
+            if not isinstance(metadata.get(field), str) or not metadata[field]:
+                raise ValueError(f"metadata.{field} must be a non-empty string")
         return cls(record_id, str(task), input_value, target, metadata)
 
     def source_text(self) -> str:
