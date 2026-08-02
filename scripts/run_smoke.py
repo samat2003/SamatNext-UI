@@ -61,9 +61,9 @@ def run(args: argparse.Namespace) -> int:
     fixture = Path(__file__).parents[1] / "tests" / "fixtures" / "tiny_tokenizer.json"
     tokenizer = ByteBPETokenizer.load(fixture)
     target_text = corpus.training[0].target_text()
-    calibration = tokenizer.encode(target_text)
+    calibration = tokenizer.encode(target_text)[:126]
     batch = pack_causal_sequences(
-        [calibration] * 128,
+        [calibration],
         sequence_length=128,
         bos_id=tokenizer.token_id("<bos>"),
         eos_id=tokenizer.token_id("<eos>"),

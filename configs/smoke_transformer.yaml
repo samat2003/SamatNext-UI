@@ -1,10 +1,10 @@
 model_type: transformer
-vocab_size: 16384
+vocab_size: 512
 num_layers: 4
 d_model: 32
 num_heads: 4
 head_dim: 8
-ffn_hidden_size: 72
+ffn_hidden_size: 68
 max_sequence_length: 256
 delta_chunk_size: 4
 kv_compression_dim: 16

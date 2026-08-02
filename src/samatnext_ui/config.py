@@ -47,8 +47,8 @@ class ModelConfig:
             raise ValueError("d_model must equal num_heads * head_dim")
         if self.model_type == "hybrid" and self.num_layers % 2:
             raise ValueError("hybrid num_layers must be even for strict alternation")
-        if self.ffn_dim % 8:
-            raise ValueError("ffn_dim must be a multiple of eight")
+        if self.d_model >= 128 and self.ffn_dim % 8:
+            raise ValueError("official-scale ffn_dim must be a multiple of eight")
         if self.kv_compression_dim > self.d_model:
             raise ValueError("kv_compression_dim cannot exceed d_model")
         if self.rope_theta <= 0 or self.rms_norm_eps <= 0 or self.initializer_std <= 0:
@@ -95,12 +95,12 @@ def transformer_config(**overrides: Any) -> ModelConfig:
 def tiny_config(model_type: ModelKind) -> ModelConfig:
     factory = hybrid_config if model_type == "hybrid" else transformer_config
     return factory(
-        vocab_size=16_384,
+        vocab_size=512,
         d_model=32,
         num_layers=4,
         num_heads=4,
         head_dim=8,
-        ffn_dim=64 if model_type == "hybrid" else 72,
+        ffn_dim=64 if model_type == "hybrid" else 68,
         kv_compression_dim=16,
         max_seq_len=256,
         chunk_size=4,

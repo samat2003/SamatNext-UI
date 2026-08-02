@@ -52,6 +52,6 @@ def test_exact_official_and_smoke_parameter_reports() -> None:
         }
     left = report["smoke_hybrid"]["unique_parameters"]
     right = report["smoke_transformer"]["unique_parameters"]
-    assert left == 566_888 and right == 568_608
+    assert left == 58_984 and right == 59_168
     assert abs(left - right) / ((left + right) / 2) <= 0.005
     assert smoke_hybrid_config().ffn_dim != smoke_transformer_config().ffn_dim

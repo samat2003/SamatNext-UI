@@ -1,5 +1,5 @@
 model_type: hybrid
-vocab_size: 16384
+vocab_size: 512
 num_layers: 4
 d_model: 32
 num_heads: 4
