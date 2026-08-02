@@ -12,7 +12,7 @@ alias of the token embedding and is counted once.
 | Transformer smoke | 59,168 | 68 |
 
 The official absolute difference is 12,480 and the relative difference is
-`0.0000288537`, or **0.00288537%** of the mean. The smoke absolute difference is 184
+`0.0000288535913`, or **0.002885359%** of the mean. The smoke absolute difference is 184
 and the relative difference is `0.003114632`, or **0.3114632%**. Both are below 0.5%.
 
 The corrected Hybrid count includes twelve input-conditioned `1024 -> 1024` gate
