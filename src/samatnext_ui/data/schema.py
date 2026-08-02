@@ -98,7 +98,7 @@ def read_records(path: str | Path) -> list[UIRecord]:
     source = Path(path)
     if source.suffix == ".parquet":
         try:
-            import pyarrow.parquet as parquet  # type: ignore[import-untyped]
+            import pyarrow.parquet as parquet
         except ImportError as error:
             raise RuntimeError("Parquet support requires pyarrow") from error
         rows = parquet.read_table(source).to_pylist()
