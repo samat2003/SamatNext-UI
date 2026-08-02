@@ -1,0 +1,14 @@
+model_type: hybrid
+vocab_size: 16384
+num_layers: 4
+d_model: 32
+num_heads: 4
+head_dim: 8
+ffn_hidden_size: 64
+max_sequence_length: 256
+delta_chunk_size: 4
+kv_compression_dim: 16
+rope_theta: 10000.0
+rms_norm_eps: 1.0e-6
+ce_chunk_size: 4096
+initializer_std: 0.02

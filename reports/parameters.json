@@ -1,19 +1,54 @@
 {
-  "absolute_difference": 184128,
-  "constraints": {
-    "maximum_parameters": 437000000,
-    "maximum_relative_difference": 0.005,
-    "minimum_parameters": 428000000
+  "hybrid": {
+    "embedding_parameters": 32768000,
+    "ffn_parameters": 292552704,
+    "model_type": "hybrid",
+    "normalization_parameters": 50176,
+    "sequence_mixer_parameters": 107163840,
+    "tied_weight_aliases": [
+      "lm_head.weight -> token_embeddings.weight"
+    ],
+    "total_parameters": 432534720,
+    "trainable_parameters": 432534720,
+    "unique_parameters": 432534720
   },
-  "percentage_difference": 0.042872205287676296,
-  "relative_difference": 0.00042872205287676295,
-  "schema_version": 1,
-  "tied_embedding_identity": {
-    "hybrid": true,
-    "transformer": true
+  "smoke_hybrid": {
+    "embedding_parameters": 524288,
+    "ffn_parameters": 24576,
+    "model_type": "smoke_hybrid",
+    "normalization_parameters": 288,
+    "sequence_mixer_parameters": 17736,
+    "tied_weight_aliases": [
+      "lm_head.weight -> token_embeddings.weight"
+    ],
+    "total_parameters": 566888,
+    "trainable_parameters": 566888,
+    "unique_parameters": 566888
   },
-  "unique_parameters": {
-    "hybrid": 429388992,
-    "transformer": 429573120
+  "smoke_transformer": {
+    "embedding_parameters": 524288,
+    "ffn_parameters": 27648,
+    "model_type": "smoke_transformer",
+    "normalization_parameters": 288,
+    "sequence_mixer_parameters": 16384,
+    "tied_weight_aliases": [
+      "lm_head.weight -> token_embeddings.weight"
+    ],
+    "total_parameters": 568608,
+    "trainable_parameters": 568608,
+    "unique_parameters": 568608
+  },
+  "transformer": {
+    "embedding_parameters": 32768000,
+    "ffn_parameters": 299040768,
+    "model_type": "transformer",
+    "normalization_parameters": 50176,
+    "sequence_mixer_parameters": 100663296,
+    "tied_weight_aliases": [
+      "lm_head.weight -> token_embeddings.weight"
+    ],
+    "total_parameters": 432522240,
+    "trainable_parameters": 432522240,
+    "unique_parameters": 432522240
   }
 }

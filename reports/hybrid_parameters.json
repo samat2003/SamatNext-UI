@@ -1,0 +1,13 @@
+{
+  "embedding_parameters": 32768000,
+  "ffn_parameters": 292552704,
+  "model_type": "hybrid",
+  "normalization_parameters": 50176,
+  "sequence_mixer_parameters": 107163840,
+  "tied_weight_aliases": [
+    "lm_head.weight -> token_embeddings.weight"
+  ],
+  "total_parameters": 432534720,
+  "trainable_parameters": 432534720,
+  "unique_parameters": 432534720
+}

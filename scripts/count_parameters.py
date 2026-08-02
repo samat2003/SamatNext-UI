@@ -1,57 +1,95 @@
 #!/usr/bin/env python3
-"""Emit and optionally persist exact unique parameter reports."""
+"""Construct official/smoke models on meta and emit exact categorized reports."""
 
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
-from samatnext_ui.config import hybrid_config, transformer_config
-from samatnext_ui.models import HybridCausalLM, TransformerCausalLM
+from torch import nn
+
+from samatnext_ui.config import (
+    hybrid_config,
+    smoke_hybrid_config,
+    smoke_transformer_config,
+    transformer_config,
+)
+from samatnext_ui.modeling import HybridCausalLM, TransformerCausalLM
 
 
-def report() -> dict[str, object]:
-    counts: dict[str, int] = {}
-    tied: dict[str, bool] = {}
-    configs = (
+def parameter_report(model: nn.Module, model_type: str) -> dict[str, Any]:
+    categories = {"embedding": 0, "sequence_mixer": 0, "ffn": 0, "normalization": 0}
+    seen: set[int] = set()
+    trainable = 0
+    for name, parameter in model.named_parameters():
+        identity = id(parameter)
+        if identity in seen:
+            continue
+        seen.add(identity)
+        count = parameter.numel()
+        trainable += count if parameter.requires_grad else 0
+        if name == "token_embeddings.weight":
+            categories["embedding"] += count
+        elif "ffn." in name:
+            categories["ffn"] += count
+        elif "norm" in name:
+            categories["normalization"] += count
+        else:
+            categories["sequence_mixer"] += count
+    unique = sum(categories.values())
+    if model.lm_head.weight is not model.token_embeddings.weight:  # type: ignore[attr-defined]
+        raise RuntimeError("token embedding and LM head are not tied")
+    return {
+        "model_type": model_type,
+        "total_parameters": unique,
+        "trainable_parameters": trainable,
+        "unique_parameters": unique,
+        "embedding_parameters": categories["embedding"],
+        "sequence_mixer_parameters": categories["sequence_mixer"],
+        "ffn_parameters": categories["ffn"],
+        "normalization_parameters": categories["normalization"],
+        "tied_weight_aliases": ["lm_head.weight -> token_embeddings.weight"],
+    }
+
+
+def build_reports() -> dict[str, Any]:
+    specs = (
         ("hybrid", HybridCausalLM, hybrid_config()),
         ("transformer", TransformerCausalLM, transformer_config()),
+        ("smoke_hybrid", HybridCausalLM, smoke_hybrid_config()),
+        ("smoke_transformer", TransformerCausalLM, smoke_transformer_config()),
     )
-    for name, model_class, config in configs:
-        model = model_class(config, device="meta")
-        counts[name] = sum(parameter.numel() for parameter in model.parameters())
-        tied[name] = model.lm_head.weight is model.token_embeddings.weight
-    mean = (counts["hybrid"] + counts["transformer"]) / 2
-    difference = abs(counts["hybrid"] - counts["transformer"])
-    result: dict[str, object] = {
-        "schema_version": 1,
-        "unique_parameters": counts,
-        "absolute_difference": difference,
-        "relative_difference": difference / mean,
-        "percentage_difference": 100 * difference / mean,
-        "tied_embedding_identity": tied,
-        "constraints": {
-            "minimum_parameters": 428_000_000,
-            "maximum_parameters": 437_000_000,
-            "maximum_relative_difference": 0.005,
-        },
+    reports = {
+        name: parameter_report(model_class(config, device="meta"), name)
+        for name, model_class, config in specs
     }
-    if not all(428_000_000 <= count <= 437_000_000 for count in counts.values()):
-        raise SystemExit("official model outside required parameter interval")
-    if difference / mean > 0.005 or not all(tied.values()):
-        raise SystemExit("parameter-match or tied-weight constraint failed")
-    return result
+    for name in ("hybrid", "transformer"):
+        count = reports[name]["unique_parameters"]
+        if not 428_000_000 <= count <= 437_000_000:
+            raise RuntimeError(f"{name} outside official parameter range")
+    for prefix in ("", "smoke_"):
+        left = reports[f"{prefix}hybrid"]["unique_parameters"]
+        right = reports[f"{prefix}transformer"]["unique_parameters"]
+        relative = abs(left - right) / ((left + right) / 2)
+        if relative > 0.005:
+            raise RuntimeError(f"{prefix or 'official '}parameter difference exceeds 0.5%")
+    return reports
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    rendered = json.dumps(report(), indent=2, sort_keys=True) + "\n"
+    reports = build_reports()
+    rendered = json.dumps(reports, indent=2, sort_keys=True) + "\n"
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8")
+        for name, report in reports.items():
+            path = args.output.parent / f"{name}_parameters.json"
+            path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(rendered, end="")
 
 

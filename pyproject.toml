@@ -12,6 +12,7 @@ license = {text = "MIT"}
 dependencies = [
   "torch>=2.2",
   "tokenizers>=0.15",
+  "PyYAML>=6.0",
 ]
 
 [project.optional-dependencies]

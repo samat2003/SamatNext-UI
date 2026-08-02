@@ -7,6 +7,7 @@ from torch import Tensor
 
 @dataclass
 class CausalLMOutput:
-    loss: Tensor | None
     logits: Tensor | None
-    hidden_states: Tensor | None = None
+    loss: Tensor | None
+    hidden_states: Tensor | None
+    recurrent_state: object | None
