@@ -13,12 +13,32 @@ The experiment asks whether DeltaNet recurrence improves UI-design sequence
 consistency. The included synthetic smoke runs validate software behavior only. They
 are not scientific evidence and do not answer that question.
 
+## Qwen3.5-2B product direction
+
+The primary product roadmap now specializes Qwen3.5-2B as a UI planner and visual
+critic. The target system converts a user prompt into a validated design graph,
+compiles it into a React project, verifies and renders the project, inspects desktop
+and mobile screenshots, and applies a bounded graph or code repair before presenting
+a verified live preview.
+
+Planning documents:
+
+- [`docs/PRODUCT_VISION_QWEN35.md`](docs/PRODUCT_VISION_QWEN35.md)
+- [`docs/QWEN35_FINETUNING_PLAN.md`](docs/QWEN35_FINETUNING_PLAN.md)
+- [`docs/UI_GENERATION_SYSTEM.md`](docs/UI_GENERATION_SYSTEM.md)
+- [`docs/FIRST_CREDIBLE_TARGET.md`](docs/FIRST_CREDIBLE_TARGET.md)
+- [`docs/BENCHMARK_QUANTIZATION_DEPLOYMENT.md`](docs/BENCHMARK_QUANTIZATION_DEPLOYMENT.md)
+
+The in-repository SamatNext hybrid and Transformer models remain research baselines;
+they are not presented as the primary product checkpoint.
+
 ## Architecture
 
-Both official models use a 32,000-token vocabulary, 24 layers, `d_model=1024`, 16
-64-dimensional heads, RMSNorm pre-normalization, RoPE, bias-free dense SwiGLU FFNs,
-tied token embeddings/LM heads, the same initialization, and exact streamed vocabulary
-cross-entropy. The Hybrid uses a 4096-wide FFN; the Transformer uses 4016.
+Both official research-baseline models use a 32,000-token vocabulary, 24 layers,
+`d_model=1024`, 16 64-dimensional heads, RMSNorm pre-normalization, RoPE, bias-free
+dense SwiGLU FFNs, tied token embeddings/LM heads, the same initialization, and exact
+streamed vocabulary cross-entropy. The Hybrid uses a 4096-wide FFN; the Transformer
+uses 4016.
 
 DeltaNet holds `[batch, heads, 64, 64]` recurrent state in FP32, including under BF16
 autocast. It exposes a readable sequential recurrence and a mathematically equivalent
@@ -62,7 +82,7 @@ python scripts/train_tokenizer.py \
   --vocab-size 32000
 ```
 
-Then train either official model:
+Then train either research-baseline model:
 
 ```bash
 samatnext-train \
@@ -84,9 +104,10 @@ The package shares model initialization, tokenizer format, deterministic packing
 AdamW trainer, seeding, exact loss, and greedy generation across architectures.
 Checkpoint reload tests require bit-identical logits. Deterministic algorithms are
 required from PyTorch and cuBLAS receives a deterministic workspace configuration;
-cross-platform numerical identity still depends on the installed PyTorch/CUDA stack. Real research runs must
-record corpus identity, tokenizer artifact hash, dependency versions, hardware, seeds,
-and telemetry; none of these can be inferred from a smoke test.
+cross-platform numerical identity still depends on the installed PyTorch/CUDA stack.
+Real research runs must record corpus identity, tokenizer artifact hash, dependency
+versions, hardware, seeds, and telemetry; none of these can be inferred from a smoke
+test.
 
-The project does not include corpora, checkpoints, benchmark claims, or pretrained
-weights.
+The project does not include corpora, checkpoints, admitted benchmark claims, or
+pretrained weights.
