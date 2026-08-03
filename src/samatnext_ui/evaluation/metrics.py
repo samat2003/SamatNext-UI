@@ -5,7 +5,11 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
+
+import jsonschema
 
 
 @dataclass(frozen=True)
@@ -47,6 +51,15 @@ def parse_design(text: str) -> dict[str, Any] | None:
     return value if isinstance(value, dict) else None
 
 
+@lru_cache(maxsize=1)
+def _schema() -> dict[str, Any]:
+    path = Path(__file__).parents[3] / "schemas" / "design_graph_v1.schema.json"
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise TypeError("design graph schema must be an object")
+    return value
+
+
 @register_metric("parse_validity")
 def parse_validity(context: MetricContext) -> MetricResult:
     return MetricResult(float(parse_design(context.generated) is not None))
@@ -55,32 +68,43 @@ def parse_validity(context: MetricContext) -> MetricResult:
 @register_metric("schema_validity")
 def schema_validity(context: MetricContext) -> MetricResult:
     graph = parse_design(context.generated)
-    valid = (
-        graph is not None
-        and isinstance(graph.get("nodes"), list)
-        and isinstance(graph.get("edges"), list)
-    )
-    return MetricResult(float(valid))
+    if graph is None:
+        return MetricResult(0.0)
+    try:
+        jsonschema.validate(graph, _schema())
+    except jsonschema.ValidationError as error:
+        return MetricResult(0.0, detail=error.message)
+    return MetricResult(1.0)
+
+
+def _expected(context: MetricContext) -> tuple[dict[str, Any] | None, MetricResult | None]:
+    if not context.expected_attributes:
+        return None, MetricResult(0.0, False, "requires known target attributes")
+    graph = parse_design(context.generated)
+    if graph is None or not isinstance(graph.get("attributes"), dict):
+        return None, MetricResult(0.0, detail="generated graph has no attributes")
+    return graph["attributes"], None
 
 
 @register_metric("prompt_constraint_satisfaction")
 def prompt_constraint_satisfaction(context: MetricContext) -> MetricResult:
-    graph = parse_design(context.generated)
-    expected = context.expected_attributes or {}
-    if graph is None or not expected:
-        return MetricResult(0.0, False, "requires expected prompt attributes")
-    actual = graph.get("attributes", {})
-    matches = sum(actual.get(key) == value for key, value in expected.items())
-    return MetricResult(matches / len(expected))
+    actual, unavailable = _expected(context)
+    if unavailable is not None:
+        return unavailable
+    assert actual is not None and context.expected_attributes is not None
+    matches = sum(actual.get(key) == value for key, value in context.expected_attributes.items())
+    return MetricResult(matches / len(context.expected_attributes))
 
 
 def _attribute_metric(key: str) -> Metric:
     def metric(context: MetricContext) -> MetricResult:
-        graph = parse_design(context.generated)
-        if graph is None:
-            return MetricResult(0.0)
-        attributes = graph.get("attributes", {})
-        return MetricResult(float(isinstance(attributes, dict) and key in attributes))
+        actual, unavailable = _expected(context)
+        if unavailable is not None:
+            return unavailable
+        assert actual is not None and context.expected_attributes is not None
+        if key not in context.expected_attributes:
+            return MetricResult(0.0, False, f"target does not define {key}")
+        return MetricResult(float(actual.get(key) == context.expected_attributes[key]))
 
     return metric
 
@@ -98,23 +122,44 @@ for _name, _attribute in (
 
 @register_metric("repeated_component_consistency")
 def repeated_component_consistency(context: MetricContext) -> MetricResult:
+    actual, unavailable = _expected(context)
     graph = parse_design(context.generated)
-    if graph is None or not isinstance(graph.get("nodes"), list):
+    if unavailable is not None:
+        return unavailable
+    assert actual is not None and context.expected_attributes is not None and graph is not None
+    expected_count = context.expected_attributes.get("component_count")
+    if not isinstance(expected_count, int):
+        return MetricResult(0.0, False, "target does not define component_count")
+    nodes = graph.get("nodes")
+    edges = graph.get("edges")
+    if not isinstance(nodes, list) or not isinstance(edges, list):
         return MetricResult(0.0)
-    nodes = graph["nodes"]
-    ids = [node.get("id") for node in nodes if isinstance(node, dict)]
-    return MetricResult(float(len(ids) == len(set(ids))))
+    component_ids = {
+        node.get("id")
+        for node in nodes
+        if isinstance(node, dict) and node.get("type") == "component"
+    }
+    targets = {
+        edge.get("target")
+        for edge in edges
+        if isinstance(edge, dict) and edge.get("source") == "root"
+    }
+    valid = (
+        actual.get("component_count") == expected_count
+        and len(component_ids) == expected_count
+        and targets == component_ids
+    )
+    return MetricResult(float(valid))
 
 
 @register_metric("exact_synthetic_attribute_accuracy")
 def exact_synthetic_attribute_accuracy(context: MetricContext) -> MetricResult:
-    result = prompt_constraint_satisfaction(context)
-    return MetricResult(float(result.meaningful and result.value == 1.0), result.meaningful)
+    return prompt_constraint_satisfaction(context)
 
 
 @register_metric("component_selection")
 def component_selection(context: MetricContext) -> MetricResult:
-    return MetricResult(0.0, False, "placeholder: requires real-corpus component catalog")
+    return MetricResult(0.0, False, "requires a real-corpus component catalog")
 
 
 @register_metric("valid_json_graph")
@@ -130,15 +175,11 @@ def balanced_ui_tags(context: MetricContext) -> MetricResult:
         for left, right in pairs
         if left in context.generated or right in context.generated
     ]
-    return MetricResult(
-        float(
-            bool(present)
-            and all(
-                context.generated.count(left) == context.generated.count(right)
-                for left, right in present
-            )
-        )
+    balanced = all(
+        context.generated.count(left) == context.generated.count(right)
+        for left, right in present
     )
+    return MetricResult(float(bool(present) and balanced))
 
 
 def evaluate_metrics(

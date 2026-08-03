@@ -49,9 +49,45 @@ def test_production_synthetic_isolation() -> None:
 
 def test_metric_registry_and_parseable_graph() -> None:
     assert METRICS.keys() >= REQUIRED_METRICS
-    graph = {"nodes": [], "edges": [], "attributes": {"theme": "dark"}}
+    attributes = {
+        "accent": "blue",
+        "component_count": 2,
+        "density": "compact",
+        "layout": "grid",
+        "motion": "none",
+        "page_type": "landing",
+        "responsive": "fluid",
+        "section_order": ["header", "hero", "features", "content", "footer"],
+        "theme": "dark",
+        "typography": "sans",
+    }
+    graph = {
+        "nodes": [
+            {"id": "root", "type": "page"},
+            {"id": "component-0", "type": "component"},
+            {"id": "component-1", "type": "component"},
+        ],
+        "edges": [
+            {"source": "root", "target": "component-0"},
+            {"source": "root", "target": "component-1"},
+        ],
+        "attributes": attributes,
+    }
     text = f"<design>{json.dumps(graph)}</design>"
-    metrics = evaluate_metrics(text, expected_attributes={"theme": "dark"})
+    metrics = evaluate_metrics(text, expected_attributes=attributes)
     assert metrics["parse_validity"]["value"] == 1.0
     assert metrics["schema_validity"]["value"] == 1.0
     assert metrics["exact_synthetic_attribute_accuracy"]["value"] == 1.0
+    assert metrics["repeated_component_consistency"]["value"] == 1.0
+
+
+def test_metrics_compare_target_and_label_nonmeaningful_metrics() -> None:
+    text = '<design>{"attributes":{"theme":"light"},"nodes":[],"edges":[]}</design>'
+    metrics = evaluate_metrics(text, expected_attributes={"theme": "dark"})
+    assert metrics["global_theme_consistency"]["value"] == 0.0
+    assert metrics["component_selection"] == {
+        "value": 0.0,
+        "meaningful": False,
+        "detail": "requires a real-corpus component catalog",
+    }
+    assert metrics["schema_validity"]["value"] == 0.0

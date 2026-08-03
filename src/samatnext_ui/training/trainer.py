@@ -79,11 +79,15 @@ class Trainer:
         device: str = "cpu",
         dtype: torch.dtype = torch.float32,
         telemetry: TelemetryWriter | None = None,
+        batch_size: int = 1,
     ) -> None:
         self.model = model.to(device)
         self.device, self.dtype = torch.device(device), dtype
         self.learning_rate, self.gradient_clip = learning_rate, gradient_clip
         self.warmup_steps, self.telemetry = warmup_steps, telemetry
+        if batch_size <= 0:
+            raise ValueError("batch_size must be positive")
+        self.batch_size = batch_size
         self.optimizer = torch.optim.AdamW(
             model.parameters(), lr=learning_rate, betas=betas, weight_decay=weight_decay
         )
@@ -113,17 +117,19 @@ class Trainer:
         started = time.perf_counter()
         self.model.train()
         for step in range(1, steps + 1):
-            row = (step - 1) % inputs.shape[0]
+            start = ((step - 1) * self.batch_size) % inputs.shape[0]
+            indices = torch.arange(start, start + self.batch_size, device=self.device)
+            indices = indices.remainder(inputs.shape[0])
             learning_rate = self._set_learning_rate(step)
             self.optimizer.zero_grad(set_to_none=True)
             with torch.autocast(
                 device_type=self.device.type, dtype=autocast_dtype, enabled=autocast
             ):
                 output = self.model(
-                    inputs[row : row + 1],
-                    labels=labels[row : row + 1],
-                    attention_mask=masks[row : row + 1],
-                    position_ids=positions[row : row + 1],
+                    inputs.index_select(0, indices),
+                    labels=labels.index_select(0, indices),
+                    attention_mask=masks.index_select(0, indices),
+                    position_ids=positions.index_select(0, indices),
                     return_logits=False,
                 )
             if output.loss is None or not bool(torch.isfinite(output.loss)):
@@ -144,7 +150,8 @@ class Trainer:
             optimizer_time = time.perf_counter() - optimizer_started
             loss = float(output.loss.detach())
             losses.append(loss)
-            predicted = labels[row, 1:].ne(-100) & masks[row, :-1]
+            predicted = labels.index_select(0, indices)[:, 1:].ne(-100)
+            predicted &= masks.index_select(0, indices)[:, :-1]
             tokens_processed += int(predicted.sum())
             elapsed = time.perf_counter() - started
             if self.device.type == "cuda":

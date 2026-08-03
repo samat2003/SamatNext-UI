@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://samatnext-ui.local/schemas/design-graph-v1.json",
+  "type": "object",
+  "required": ["attributes", "edges", "nodes"],
+  "additionalProperties": false,
+  "properties": {
+    "attributes": {
+      "type": "object",
+      "required": ["accent", "component_count", "density", "layout", "motion", "page_type", "responsive", "section_order", "theme", "typography"],
+      "additionalProperties": false,
+      "properties": {
+        "accent": {"enum": ["blue", "amber", "violet", "green", "coral"]},
+        "component_count": {"type": "integer", "minimum": 2, "maximum": 6},
+        "density": {"enum": ["compact", "comfortable", "spacious"]},
+        "layout": {"enum": ["grid", "stack", "sidebar", "split"]},
+        "motion": {"enum": ["none", "subtle", "spring", "fade"]},
+        "page_type": {"enum": ["landing", "dashboard", "portfolio", "store", "documentation"]},
+        "responsive": {"enum": ["mobile-first", "desktop-first", "fluid"]},
+        "section_order": {"type": "array", "items": {"enum": ["header", "hero", "features", "content", "footer"]}, "minItems": 5, "maxItems": 5, "uniqueItems": true},
+        "theme": {"enum": ["light", "dark", "high-contrast"]},
+        "typography": {"enum": ["sans", "serif", "mono"]}
+      }
+    },
+    "edges": {"type": "array", "items": {"type": "object", "required": ["source", "target"], "additionalProperties": false, "properties": {"source": {"type": "string"}, "target": {"type": "string"}}}},
+    "nodes": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "type"], "additionalProperties": false, "properties": {"id": {"type": "string"}, "type": {"enum": ["page", "component"]}}}}
+  }
+}

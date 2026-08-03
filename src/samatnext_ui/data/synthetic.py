@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import random
 from dataclasses import dataclass
+from typing import cast
 
 from samatnext_ui.data.schema import UIRecord
 
@@ -17,6 +18,25 @@ ACCENTS = ("blue", "amber", "violet", "green", "coral")
 MOTIONS = ("none", "subtle", "spring", "fade")
 RESPONSIVE = ("mobile-first", "desktop-first", "fluid")
 SECTIONS = ("header", "hero", "features", "content", "footer")
+
+
+def graph_from_attributes(attributes: dict[str, object]) -> dict[str, object]:
+    """Build the canonical smoke graph for a recoverable attribute assignment."""
+    count = cast(int, attributes["component_count"])
+    return {
+        "attributes": attributes,
+        "edges": [
+            {"source": "root", "target": f"component-{component}"}
+            for component in range(count)
+        ],
+        "nodes": [
+            {"id": "root", "type": "page"},
+            *[
+                {"id": f"component-{component}", "type": "component"}
+                for component in range(count)
+            ],
+        ],
+    }
 
 
 @dataclass(frozen=True)
@@ -54,16 +74,7 @@ def _record(index: int, rng: random.Random, split: str) -> UIRecord:
         "typography": typography,
     }
     prompt = "Create UI with " + ", ".join(f"{key}={value}" for key, value in attributes.items())
-    graph = {
-        "attributes": attributes,
-        "edges": [
-            {"source": "root", "target": f"component-{component}"} for component in range(count)
-        ],
-        "nodes": [
-            {"id": "root", "type": "page"},
-            *[{"id": f"component-{component}", "type": "component"} for component in range(count)],
-        ],
-    }
+    graph = graph_from_attributes(attributes)
     value = {
         "id": f"synthetic-{split}-{index:05d}",
         "task": "prompt_to_design_graph",
