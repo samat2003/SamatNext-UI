@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://samatnext-ui.local/schemas/design-graph-v2.json",
+  "title": "Frozen SamatNext-UI production design graph v2",
+  "type": "object",
+  "required": ["schema_version", "framework", "library", "page", "tokens", "nodes", "edges", "interactions", "responsive"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "design-graph-v2"},
+    "framework": {"type": "string", "minLength": 1, "maxLength": 40},
+    "library": {"type": "string", "minLength": 1, "maxLength": 80},
+    "page": {
+      "type": "object",
+      "required": ["type", "purpose"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"type": "string", "minLength": 1, "maxLength": 80},
+        "purpose": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "required": ["theme", "accent", "density", "typography", "radius"],
+      "additionalProperties": false,
+      "properties": {
+        "theme": {"enum": ["light", "dark", "system", "high-contrast", "unspecified"]},
+        "accent": {"type": "string", "minLength": 1, "maxLength": 40},
+        "density": {"enum": ["compact", "comfortable", "spacious", "unspecified"]},
+        "typography": {"enum": ["sans", "serif", "mono", "mixed", "unspecified"]},
+        "radius": {"enum": ["none", "small", "medium", "large", "full", "unspecified"]}
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/node"}
+    },
+    "edges": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/edge"}
+    },
+    "interactions": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/interaction"}
+    },
+    "responsive": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/responsive"}
+    }
+  },
+  "$defs": {
+    "jsonValue": {
+      "oneOf": [
+        {"type": ["string", "number", "boolean", "null"]},
+        {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/jsonValue"}},
+        {"type": "object", "maxProperties": 32, "additionalProperties": {"$ref": "#/$defs/jsonValue"}}
+      ]
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "kind", "component", "library_component", "library", "props"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^n(0|[1-9][0-9]*)$"},
+        "kind": {
+          "enum": ["page", "layout", "navigation", "content", "action", "form", "input", "selection", "data-display", "feedback", "overlay", "media", "chart", "table", "card", "dialog", "drawer", "menu", "tabs", "accordion", "tooltip", "toast", "pagination", "sidebar", "header", "footer", "hero", "section", "list", "breadcrumb", "avatar", "badge", "progress", "separator", "calendar", "command", "popover", "sheet", "carousel"]
+        },
+        "component": {"type": "string", "minLength": 1, "maxLength": 100},
+        "library_component": {"type": ["string", "null"], "maxLength": 140},
+        "library": {"type": "string", "minLength": 1, "maxLength": 80},
+        "props": {"type": "object", "maxProperties": 32, "additionalProperties": {"$ref": "#/$defs/jsonValue"}}
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["type", "source", "target", "order"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const": "contains"},
+        "source": {"type": "string"},
+        "target": {"type": "string"},
+        "order": {"type": "integer", "minimum": 0}
+      }
+    },
+    "interaction": {
+      "type": "object",
+      "required": ["type", "source", "target", "event"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["toggles", "opens", "closes", "selects", "submits", "navigates", "filters", "sorts", "expands", "collapses", "updates"]},
+        "source": {"type": "string"},
+        "target": {"type": "string"},
+        "event": {"enum": ["click", "change", "submit", "select", "hover", "focus", "keyboard"]}
+      }
+    },
+    "responsive": {
+      "type": "object",
+      "required": ["breakpoint", "target", "change"],
+      "additionalProperties": false,
+      "properties": {
+        "breakpoint": {"enum": ["mobile", "tablet", "desktop", "wide"]},
+        "target": {"type": "string"},
+        "change": {"enum": ["hide", "show", "collapse", "expand", "stack", "grid", "wrap", "scroll", "reorder", "resize"]}
+      }
+    }
+  }
+}

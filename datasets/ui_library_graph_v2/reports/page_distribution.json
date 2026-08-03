@@ -1,0 +1,38 @@
+{
+  "challenge": {
+    "component-demo": 56787,
+    "dashboard": 920,
+    "data-heavy": 1419,
+    "documentation": 15285,
+    "forms": 16384,
+    "navigation": 4546
+  },
+  "test": {
+    "commerce": 2545,
+    "component-demo": 60116,
+    "dashboard": 5385,
+    "data-heavy": 5987,
+    "documentation": 42026,
+    "forms": 17460,
+    "navigation": 4255
+  },
+  "train": {
+    "commerce": 15581,
+    "component-demo": 335394,
+    "dashboard": 34125,
+    "data-heavy": 64771,
+    "documentation": 166102,
+    "forms": 254461,
+    "navigation": 125861,
+    "settings": 4509
+  },
+  "validation": {
+    "commerce": 474,
+    "component-demo": 86859,
+    "dashboard": 2960,
+    "data-heavy": 2162,
+    "documentation": 38058,
+    "forms": 11979,
+    "navigation": 7465
+  }
+}

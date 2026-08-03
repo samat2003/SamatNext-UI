@@ -1,0 +1,36 @@
+{
+  "challenge": {
+    "ant-design/ant-design": 17832,
+    "ant-design/ant-design-pro": 465,
+    "chakra-ui/chakra-ui": 17067,
+    "mantinedev/mantine": 5538,
+    "mui/material-ui": 10667,
+    "shadcn-ui/ui": 43772
+  },
+  "test": {
+    "ant-design/ant-design": 30993,
+    "chakra-ui/chakra-ui": 32463,
+    "mantinedev/mantine": 14194,
+    "mui/material-ui": 32640,
+    "shadcn-ui/ui": 27484
+  },
+  "train": {
+    "ant-design/ant-design": 170628,
+    "ant-design/ant-design-pro": 6488,
+    "chakra-ui/chakra-ui": 242671,
+    "mantinedev/mantine": 78679,
+    "mui/material-ui": 115596,
+    "radix-ui/primitives": 71853,
+    "shadcn-ui/ui": 301091,
+    "tailwindlabs/headlessui": 13798
+  },
+  "validation": {
+    "ant-design/ant-design": 34970,
+    "chakra-ui/chakra-ui": 26084,
+    "mantinedev/mantine": 9104,
+    "mui/material-ui": 29815,
+    "radix-ui/primitives": 19824,
+    "shadcn-ui/ui": 29686,
+    "tailwindlabs/headlessui": 474
+  }
+}

@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from samatnext_ui.data.design_graph_v2 import canonical_json, serialize_graph
+
 TASKS = frozenset(
     {
         "prompt_to_design_graph",
@@ -71,10 +73,24 @@ class UIRecord:
         if not isinstance(input_value.get("prompt"), str):
             raise ValueError("input.prompt must be a string")
         _mapping(input_value.get("constraints", {}), "input.constraints")
-        if target.get("serialization") != "design-graph-v1":
-            raise ValueError("target.serialization must be design-graph-v1")
+        serialization = target.get("serialization")
+        if serialization not in ("design-graph-v1", "design-graph-v2"):
+            raise ValueError("target.serialization must be design-graph-v1 or design-graph-v2")
         if not isinstance(target.get("text"), str):
             raise ValueError("target.text must be a string")
+        if serialization == "design-graph-v2":
+            text = target["text"]
+            if not text.startswith("<design>") or not text.endswith("</design>"):
+                raise ValueError("design-graph-v2 target must be wrapped in <design> tags")
+            try:
+                graph = json.loads(text[len("<design>") : -len("</design>")])
+            except json.JSONDecodeError as error:
+                raise ValueError("design-graph-v2 target must contain JSON") from error
+            if not isinstance(graph, dict):
+                raise ValueError("design-graph-v2 target must contain an object")
+            canonical = serialize_graph(graph)
+            if canonical_json(graph) != canonical:
+                raise ValueError("design-graph-v2 target is not canonically serialized")
         score = metadata.get("quality_score")
         if score is not None and (not isinstance(score, (int, float)) or not 0 <= score <= 1):
             raise ValueError("metadata.quality_score must be in [0,1]")

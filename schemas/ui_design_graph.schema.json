@@ -31,7 +31,7 @@
       "type": "object",
       "required": ["serialization", "text"],
       "properties": {
-        "serialization": {"const": "design-graph-v1"},
+        "serialization": {"enum": ["design-graph-v1", "design-graph-v2"]},
         "text": {"type": "string"}
       },
       "additionalProperties": false

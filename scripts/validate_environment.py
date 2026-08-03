@@ -8,7 +8,7 @@ import platform
 import sys
 from pathlib import Path
 
-import tokenizers  # type: ignore[import-untyped]
+import tokenizers
 import torch
 import yaml
 

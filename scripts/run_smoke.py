@@ -140,7 +140,7 @@ def _generate_graph(
     from samatnext_ui.data.synthetic import graph_from_attributes
 
     context = _context(record)
-    partial = context + "<design>{\"attributes\":{"
+    partial = context + '<design>{"attributes":{'
     selected: dict[str, object] = {}
     was_training = model.training
     try:
@@ -252,7 +252,7 @@ def run(args: argparse.Namespace) -> int:
     if args.failure_injection == "nan-loss":
         next(model.parameters()).data.fill_(float("nan"))
     if args.failure_injection == "nonfinite-gradient":
-        next(model.parameters()).register_hook(
+        next(model.parameters()).register_hook(  # type: ignore[no-untyped-call]
             lambda gradient: torch.full_like(gradient, float("inf"))
         )
     try:

@@ -1,0 +1,16 @@
+{
+  "record_count": 170,
+  "release": "ui-library-graph-v2-core1m",
+  "schema_version": 1,
+  "shard_sha256": {
+    "../shards/validation-000.jsonl": "8dfefbb3002913e38bd38326739065f5048f3f049b04824aebfe5631e376e556"
+  },
+  "shards": [
+    "../shards/validation-000.jsonl"
+  ],
+  "split": "validation",
+  "supervised_target_tokens": 149957,
+  "tokenizer": "../tokenizer/tokenizer.json",
+  "tokenizer_sha256": "14dbf2f02578324a3e48f7903b9a239d06c87ec9abc673990916f776bef7ee32",
+  "total_formatted_tokens": 171374
+}

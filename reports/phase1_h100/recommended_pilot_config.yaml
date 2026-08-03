@@ -1,0 +1,25 @@
+schema_version: 1
+sequence_length: 2048
+microbatch: 14
+gradient_accumulation: 1
+effective_batch_size: 14
+effective_tokens_per_optimizer_update: 28672
+vram_headroom_requirement: 0.1
+measurement_source: common_measured
+models:
+  hybrid:
+    expected_tokens_per_second: 16497.952758173134
+    expected_peak_allocated_vram_bytes: 73930929664
+    expected_peak_reserved_vram_bytes: 74520199168
+    estimated_hours:
+      1m: 0.01683710590334706
+      5m: 0.0841855295167353
+      10m: 0.1683710590334706
+  transformer:
+    expected_tokens_per_second: 21469.493305550546
+    expected_peak_allocated_vram_bytes: 57432354304
+    expected_peak_reserved_vram_bytes: 58512637952
+    estimated_hours:
+      1m: 0.012938254938041011
+      5m: 0.06469127469020505
+      10m: 0.1293825493804101

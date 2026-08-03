@@ -8,18 +8,16 @@ import json
 from pathlib import Path
 from typing import Any
 
-from torch import nn
-
 from samatnext_ui.config import (
     hybrid_config,
     smoke_hybrid_config,
     smoke_transformer_config,
     transformer_config,
 )
-from samatnext_ui.modeling import HybridCausalLM, TransformerCausalLM
+from samatnext_ui.modeling import BaseCausalLM, HybridCausalLM, TransformerCausalLM
 
 
-def parameter_report(model: nn.Module, model_type: str) -> dict[str, Any]:
+def parameter_report(model: BaseCausalLM, model_type: str) -> dict[str, Any]:
     categories = {"embedding": 0, "sequence_mixer": 0, "ffn": 0, "normalization": 0}
     seen: set[int] = set()
     trainable = 0
@@ -39,7 +37,7 @@ def parameter_report(model: nn.Module, model_type: str) -> dict[str, Any]:
         else:
             categories["sequence_mixer"] += count
     unique = sum(categories.values())
-    if model.lm_head.weight is not model.token_embeddings.weight:  # type: ignore[attr-defined]
+    if model.lm_head.weight is not model.token_embeddings.weight:
         raise RuntimeError("token embedding and LM head are not tied")
     return {
         "model_type": model_type,

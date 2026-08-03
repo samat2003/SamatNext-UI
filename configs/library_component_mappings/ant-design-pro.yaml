@@ -1,0 +1,35 @@
+library: ant-design-pro
+mappings:
+  CheckCard: Card
+  FooterToolbar: Footer
+  PageContainer: Container
+  ProCard: Card
+  ProDescriptions: DataDisplay
+  ProForm: Form
+  ProFormCheckbox: Checkbox
+  ProFormDatePicker: Calendar
+  ProFormRadio: RadioGroup
+  ProFormSelect: Select
+  ProFormText: Input
+  ProFormTextArea: Textarea
+  ProLayout: Container
+  ProList: List
+  ProTable: Table
+  QueryFilter: Form
+  StepsForm: Form
+  WaterMark: Overlay
+prefix_mappings:
+  EditableProTable: Table
+  LoginForm: Form
+  ModalForm: Form
+  ProCard: Card
+  ProDescriptions: DataDisplay
+  ProForm: Form
+  ProLayout: Container
+  ProList: List
+  ProTable: Table
+  QueryFilter: Form
+  StepsForm: Form
+ignored_components:
+  - GridContent
+  - RouteContext

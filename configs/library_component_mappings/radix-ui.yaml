@@ -1,0 +1,29 @@
+library: radix-ui
+mappings:
+  Accordion: Accordion
+  AlertDialog: Dialog
+  AspectRatio: Media
+  Avatar: Avatar
+  Checkbox: Checkbox
+  Collapsible: Accordion
+  ContextMenu: Menu
+  Dialog: Dialog
+  DropdownMenu: Menu
+  Form: Form
+  HoverCard: Popover
+  Menubar: Menu
+  NavigationMenu: Navigation
+  Popover: Popover
+  Progress: Progress
+  RadioGroup: RadioGroup
+  ScrollArea: Container
+  Select: Select
+  Separator: Separator
+  Slider: Slider
+  Switch: Switch
+  Tabs: Tabs
+  Toast: Toast
+  Toggle: Button
+  ToggleGroup: Button
+  Toolbar: Navigation
+  Tooltip: Tooltip

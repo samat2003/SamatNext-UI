@@ -1,0 +1,26 @@
+library: headless-ui
+mappings:
+  Button: Button
+  Checkbox: Checkbox
+  CloseButton: Button
+  Combobox: Select
+  Description: Content
+  Dialog: Dialog
+  Disclosure: Accordion
+  Field: Form
+  Fieldset: Form
+  Input: Input
+  Label: Content
+  Legend: Content
+  Listbox: Select
+  Menu: Menu
+  Popover: Popover
+  Portal: Overlay
+  Radio: RadioGroup
+  RadioGroup: RadioGroup
+  Select: Select
+  Switch: Switch
+  Tab: Tabs
+  TabGroup: Tabs
+  Textarea: Textarea
+  Transition: Overlay

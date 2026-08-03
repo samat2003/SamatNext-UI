@@ -1,0 +1,9 @@
+{
+  "input": 2719,
+  "kept": 2009,
+  "removed": {
+    "canonical_graph": 274,
+    "exact_source": 15,
+    "structural": 421
+  }
+}
