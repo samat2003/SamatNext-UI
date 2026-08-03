@@ -10,7 +10,7 @@ held-out validation examples, seed 31,415, sequence length 256). The prompt is e
 `<user>...</user><assistant>` and the target is the complete `<design>...</design>` graph.
 Packing keeps labels aligned with input IDs and masks the prompt, so the model applies the
 single causal shift and learns only target tokens. The complete training split is packed in
-a seeded order and consumed by deterministic batches of 32. A 100-step run traverses every
+a seeded order and consumed by deterministic batches of 64. A 100-step run traverses every
 packed training row before wrapping. Held-out loss is computed over
 the complete validation split and is never used for optimization.
 

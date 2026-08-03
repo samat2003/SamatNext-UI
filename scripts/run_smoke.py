@@ -247,7 +247,7 @@ def run(args: argparse.Namespace) -> int:
         device=args.device,
         dtype=dtype,
         telemetry=telemetry,
-        batch_size=32,
+        batch_size=64,
     )
     if args.failure_injection == "nan-loss":
         next(model.parameters()).data.fill_(float("nan"))
