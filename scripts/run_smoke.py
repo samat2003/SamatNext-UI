@@ -198,7 +198,9 @@ def _comparison(directory: Path) -> None:
     for model_type in ("hybrid", "transformer"):
         path = directory / model_type / "report.json"
         if path.exists():
-            reports[model_type] = json.loads(path.read_text(encoding="utf-8"))
+            report = json.loads(path.read_text(encoding="utf-8"))
+            if report.get("schema_version") == 2:
+                reports[model_type] = report
     if len(reports) != 2:
         return
     lines = [
