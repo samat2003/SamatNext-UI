@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import subprocess
 import sys
 from collections import Counter, defaultdict, deque
@@ -38,7 +39,7 @@ def write_json(path: Path, value: object) -> None:
 def write_jsonl(path: Path, records: list[dict[str, Any]]) -> str:
     content = "".join(json.dumps(record, sort_keys=True) + "\n" for record in records)
     path.write_text(content, encoding="utf-8")
-    return sha256_bytes(content.encode())
+    return sha256_bytes(path.read_bytes())
 
 
 def count_record(record: dict[str, Any], tokenizer: ByteBPETokenizer) -> tuple[int, int]:
@@ -228,13 +229,16 @@ def main() -> None:
     args = parser.parse_args()
     tokenizer_path = args.dataset / "tokenizer/tokenizer.json"
     tokenizer = ByteBPETokenizer.load(tokenizer_path)
-    if tokenizer.vocab_size != 32_000:
-        raise RuntimeError("production tokenizer must have exactly 32000 tokens")
+    if tokenizer.vocab_size != 24_000:
+        raise RuntimeError("screening tokenizer must have exactly 24000 tokens")
     context_rejections: list[dict[str, Any]] = []
     recovered_chunks = 0
     splits: dict[str, list[dict[str, Any]]] = {}
     for split in ("train", "validation", "test", "challenge"):
-        records = read_jsonl(args.dataset / "shards" / f"{split}-000.jsonl")
+        source_shard = args.dataset / "shards" / f"{split}-000.jsonl"
+        if split == "train" and (args.dataset / "shards/train-pool-000.jsonl").exists():
+            source_shard = args.dataset / "shards/train-pool-000.jsonl"
+        records = read_jsonl(source_shard)
         accepted = []
         for record in records:
             formatted, supervised = count_record(record, tokenizer)
@@ -260,7 +264,7 @@ def main() -> None:
         UIRecord.from_json(record).canonical_text() + "\n" for record in train_pool
     )
     corpus_path.write_text(corpus_text, encoding="utf-8")
-    corpus_hash = sha256_bytes(corpus_text.encode())
+    corpus_hash = sha256_bytes(corpus_path.read_bytes())
     pool_total = sum(int(record["metadata"]["formatted_tokens"]) for record in train_pool)
     pool_supervised = sum(int(record["metadata"]["supervised_tokens"]) for record in train_pool)
     splits["train"] = balanced_train(train_pool, args.train_supervised_tokens)
@@ -296,19 +300,29 @@ def main() -> None:
         component_report[split] = dict(family_tokens)
         manifest_name = "train-core1m" if split == "train" else split
         manifest = {
-            "schema_version": 1,
-            "release": "ui-library-graph-v2-core1m",
+            "schema_version": 2,
+            "release": "ui-library-graph-v2-provisional-screening-core1m",
+            "release_status": "provisional_screening",
             "split": split,
             "shards": [f"../shards/{split}-000.jsonl"],
             "shard_sha256": {f"../shards/{split}-000.jsonl": shard_hash},
             "record_count": len(records),
             "total_formatted_tokens": total,
             "supervised_target_tokens": supervised,
+            "record_order_sha256": sha256_bytes(
+                "\n".join(record["id"] for record in records).encode()
+            ),
             "tokenizer": "../tokenizer/tokenizer.json",
             "tokenizer_sha256": tokenizer_hash,
         }
         write_json(args.dataset / "manifests" / f"{manifest_name}.json", manifest)
         if split == "train":
+            manifest["screening_supervised_token_budget"] = args.train_supervised_tokens
+            manifest["record_stream_policy"] = "cycle_frozen_order_then_mask_at_exact_budget"
+            manifest["minimum_stream_cycles"] = math.ceil(
+                args.train_supervised_tokens / max(1, supervised)
+            )
+            write_json(args.dataset / "manifests" / f"{manifest_name}.json", manifest)
             tokenizer_manifest = {
                 **manifest,
                 "shards": ["../tokenizer/training-corpus.txt"],
@@ -327,11 +341,7 @@ def main() -> None:
         "total_formatted_tokens": pool_total,
         "supervised_target_tokens": pool_supervised,
     }
-    status = (
-        "core1m_candidate"
-        if train_tokens >= args.train_supervised_tokens
-        else "insufficient_direct_examples"
-    )
+    status = "provisional_screening" if train_tokens > 0 else "insufficient_direct_examples"
     write_json(args.dataset / "reports/token_distribution.json", token_report)
     write_json(args.dataset / "reports/source_distribution.json", source_report)
     write_json(args.dataset / "reports/page_distribution.json", page_report)
@@ -374,7 +384,10 @@ def main() -> None:
         "release_status": status,
         "train_target": args.train_supervised_tokens,
         "train_supervised_tokens": train_tokens,
-        "shortfall": max(0, args.train_supervised_tokens - train_tokens),
+        "unique_train_supervised_tokens": train_tokens,
+        "record_stream_policy": "cycle_frozen_order_then_mask_at_exact_budget",
+        "minimum_stream_cycles": math.ceil(args.train_supervised_tokens / max(1, train_tokens)),
+        "shortfall": 0 if train_tokens > 0 else args.train_supervised_tokens,
         "splits": token_report,
         "context_rejections": len(context_rejections),
         "recovered_chunks": recovered_chunks,

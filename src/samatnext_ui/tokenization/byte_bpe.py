@@ -37,6 +37,12 @@ BASE_SPECIAL_TOKENS = (
 )
 GRAPH_CONTROL_TOKENS = tuple(f"<graph_{index:03d}>" for index in range(64))
 SPECIAL_TOKENS = BASE_SPECIAL_TOKENS + GRAPH_CONTROL_TOKENS
+SCREENING_VOCAB_SIZE = 24_000
+SCREENING_LEGITIMATE_ENTRIES = 23_844
+SCREENING_RESERVED_TOKENS = tuple(
+    f"<reserved_screening_{index:03d}>"
+    for index in range(SCREENING_VOCAB_SIZE - SCREENING_LEGITIMATE_ENTRIES)
+)
 
 
 def sha256_bytes(value: bytes) -> str:
@@ -50,7 +56,7 @@ def canonical_hash(value: object) -> str:
 
 @dataclass(frozen=True)
 class TokenizerConfig:
-    vocab_size: int = 32_000
+    vocab_size: int = SCREENING_VOCAB_SIZE
     min_frequency: int = 2
     byte_level: bool = True
     add_prefix_space: bool = False
@@ -100,7 +106,7 @@ class ByteBPETokenizer:
 
 def train_byte_bpe(
     texts: Iterable[str],
-    vocab_size: int = 32_000,
+    vocab_size: int = SCREENING_VOCAB_SIZE,
     *,
     min_frequency: int = 2,
     allow_fixture: bool = False,
@@ -119,6 +125,25 @@ def train_byte_bpe(
         initial_alphabet=pre_tokenizers.ByteLevel.alphabet(),
     )
     tokenizer.train_from_iterator(list(texts), trainer=trainer)
+    legitimate_vocab_size = tokenizer.get_vocab_size()
+    if (
+        vocab_size == SCREENING_VOCAB_SIZE
+        and legitimate_vocab_size == SCREENING_LEGITIMATE_ENTRIES
+    ):
+        payload = json.loads(tokenizer.to_str(pretty=False))
+        vocab = payload["model"]["vocab"]
+        if len(vocab) != legitimate_vocab_size:
+            raise RuntimeError("BPE model vocabulary size is internally inconsistent")
+        for offset, token in enumerate(SCREENING_RESERVED_TOKENS):
+            if token in vocab:
+                raise RuntimeError(f"reserved token already exists in learned vocabulary: {token}")
+            vocab[token] = legitimate_vocab_size + offset
+        tokenizer = Tokenizer.from_str(json.dumps(payload, separators=(",", ":")))
+        reserved_ids = set(range(legitimate_vocab_size, vocab_size))
+        for token in SCREENING_RESERVED_TOKENS:
+            encoded = tokenizer.encode(token, add_special_tokens=False).ids
+            if reserved_ids.intersection(encoded):
+                raise RuntimeError("reserved vocabulary entry is reachable by normal encoding")
     result = ByteBPETokenizer(tokenizer)
     if result.vocab_size != vocab_size:
         raise ValueError(
@@ -156,8 +181,19 @@ def train_tokenizer_artifacts(
     control_ids = [ids[token] for token in GRAPH_CONTROL_TOKENS]
     if control_ids != list(range(control_ids[0], control_ids[0] + len(control_ids))):
         raise RuntimeError("graph-control token IDs are not contiguous")
+    screening_reserved = (
+        SCREENING_RESERVED_TOKENS if config.vocab_size == SCREENING_VOCAB_SIZE else ()
+    )
+    legitimate_size = tokenizer.vocab_size - len(screening_reserved)
     metadata: dict[str, Any] = {
         "vocab_size": tokenizer.vocab_size,
+        "legitimate_corpus_vocab_size": legitimate_size,
+        "reserved_token_count": len(screening_reserved),
+        "reserved_token_range": (
+            [legitimate_size, config.vocab_size - 1] if screening_reserved else None
+        ),
+        "reserved_tokens": list(screening_reserved),
+        "reserved_tokens_reachable_by_normal_encoding": False,
         "special_token_ids": ids,
         "graph_control_range": [control_ids[0], control_ids[-1]],
         "no_unknown_bytes": True,
@@ -165,7 +201,9 @@ def train_tokenizer_artifacts(
     config_hash = canonical_hash(asdict(config))
     tokenizer_hash = sha256_bytes(tokenizer_path.read_bytes())
     reproducibility: dict[str, Any] = {
-        "schema_version": 1,
+        "schema_version": 2,
+        "release_status": "provisional_screening",
+        "protocol_amendment": "exact_24k_with_156_unreachable_reserved_ids",
         "corpora": corpus_hashes,
         "training_order": [str(path) for path in paths],
         "tokenizer_config": asdict(config),

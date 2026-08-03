@@ -1,0 +1,31 @@
+{
+  "component_taxonomy_sha256": "238691403ccbb9ad429cf7a6d2bebff670f06476f1a388df95965a790ad56824",
+  "corpora": [
+    {
+      "path": "datasets\\ui_library_graph_v2\\manifests\\..\\tokenizer\\training-corpus.txt",
+      "sha256": "ec3b4ca25ebccc2de18318f137bfc63ee3d53cfad182152fa2cd6f6641cfea7d"
+    }
+  ],
+  "extractor_code_git_sha": "47e42aabb87404a2f6bb2ea370ca760f90b89ed7",
+  "extractor_code_sha256": "75ca9a382e3b5f4f68fbac968600477399aff9ed5e22d53b3cd20398ced4bb6f",
+  "graph_schema_sha256": "d952c9e680366af6130c52297c2d1f8ffb794df477627423985a546ac74e518b",
+  "protocol_amendment": "exact_24k_with_156_unreachable_reserved_ids",
+  "release_status": "provisional_screening",
+  "schema_version": 2,
+  "source_lock_sha256": "8dcec8e538ee1d27b6e12cbdb035d1b831905007cec1604c5c5dfe4aa245a035",
+  "tokenizer_config": {
+    "add_prefix_space": false,
+    "byte_level": true,
+    "graph_control_tokens": 64,
+    "min_frequency": 2,
+    "vocab_size": 24000
+  },
+  "tokenizer_config_hash": "b5c91e56196b7d98bd03775173a5df518f4eb34458ff5936811f45e73370e9fb",
+  "tokenizer_sha256": "bdd0cd826c6a2579dea17b8b24a218943b7c90c0a4531e589757e0e3d989b6f9",
+  "training_order": [
+    "datasets\\ui_library_graph_v2\\manifests\\..\\tokenizer\\training-corpus.txt"
+  ],
+  "training_record_count": 1773,
+  "training_supervised_token_count": 58303,
+  "training_total_token_count": 99511
+}

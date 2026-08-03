@@ -1,0 +1,54 @@
+{
+  "hybrid": {
+    "embedding_parameters": 24576000,
+    "ffn_parameters": 292552704,
+    "model_type": "hybrid",
+    "normalization_parameters": 50176,
+    "sequence_mixer_parameters": 107163840,
+    "tied_weight_aliases": [
+      "lm_head.weight -> token_embeddings.weight"
+    ],
+    "total_parameters": 424342720,
+    "trainable_parameters": 424342720,
+    "unique_parameters": 424342720
+  },
+  "smoke_hybrid": {
+    "embedding_parameters": 16384,
+    "ffn_parameters": 24576,
+    "model_type": "smoke_hybrid",
+    "normalization_parameters": 288,
+    "sequence_mixer_parameters": 17736,
+    "tied_weight_aliases": [
+      "lm_head.weight -> token_embeddings.weight"
+    ],
+    "total_parameters": 58984,
+    "trainable_parameters": 58984,
+    "unique_parameters": 58984
+  },
+  "smoke_transformer": {
+    "embedding_parameters": 16384,
+    "ffn_parameters": 26112,
+    "model_type": "smoke_transformer",
+    "normalization_parameters": 288,
+    "sequence_mixer_parameters": 16384,
+    "tied_weight_aliases": [
+      "lm_head.weight -> token_embeddings.weight"
+    ],
+    "total_parameters": 59168,
+    "trainable_parameters": 59168,
+    "unique_parameters": 59168
+  },
+  "transformer": {
+    "embedding_parameters": 24576000,
+    "ffn_parameters": 299040768,
+    "model_type": "transformer",
+    "normalization_parameters": 50176,
+    "sequence_mixer_parameters": 100663296,
+    "tied_weight_aliases": [
+      "lm_head.weight -> token_embeddings.weight"
+    ],
+    "total_parameters": 424330240,
+    "trainable_parameters": 424330240,
+    "unique_parameters": 424330240
+  }
+}

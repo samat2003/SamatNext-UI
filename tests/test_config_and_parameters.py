@@ -16,6 +16,7 @@ from samatnext_ui.modeling import DeltaBlock, HybridCausalLM, TransformerCausalL
 
 def test_configuration_validation_and_official_values() -> None:
     hybrid, transformer = hybrid_config(), transformer_config()
+    assert hybrid.vocab_size == transformer.vocab_size == 24_000
     assert (hybrid.ffn_dim, hybrid.max_seq_len, hybrid.chunk_size) == (3968, 2048, 128)
     assert transformer.ffn_dim == 4056
     with pytest.raises(ValueError, match="d_model"):
@@ -36,8 +37,13 @@ def test_exact_official_and_smoke_parameter_reports() -> None:
         [sys.executable, "scripts/count_parameters.py"], check=True, text=True, capture_output=True
     ).stdout
     report = json.loads(output)
-    assert report["hybrid"]["unique_parameters"] == 432_534_720
-    assert report["transformer"]["unique_parameters"] == 432_522_240
+    assert report["hybrid"]["unique_parameters"] == 424_342_720
+    assert report["transformer"]["unique_parameters"] == 424_330_240
+    assert (
+        report["hybrid"]["unique_parameters"]
+        - report["transformer"]["unique_parameters"]
+        == 12_480
+    )
     for entry in report.values():
         assert set(entry) == {
             "model_type",

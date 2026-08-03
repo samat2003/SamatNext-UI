@@ -65,7 +65,7 @@ def build_reports() -> dict[str, Any]:
     }
     for name in ("hybrid", "transformer"):
         count = reports[name]["unique_parameters"]
-        if not 428_000_000 <= count <= 437_000_000:
+        if not 420_000_000 <= count <= 429_000_000:
             raise RuntimeError(f"{name} outside official parameter range")
     for prefix in ("", "smoke_"):
         left = reports[f"{prefix}hybrid"]["unique_parameters"]

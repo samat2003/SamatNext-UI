@@ -1,16 +1,18 @@
 {
   "record_count": 112,
-  "release": "ui-library-graph-v2-core1m",
-  "schema_version": 1,
+  "record_order_sha256": "cada7464bf182adae2bccd710aaa3baf40cd00b92ad24b8f732695ddf2b787a1",
+  "release": "ui-library-graph-v2-provisional-screening-core1m",
+  "release_status": "provisional_screening",
+  "schema_version": 2,
   "shard_sha256": {
-    "../shards/challenge-000.jsonl": "446a91a2bb10687040f4691238f1cde07d6a5dbfe3816f8e8096b2565c918cb6"
+    "../shards/challenge-000.jsonl": "415b6a85fb7967c5d93eb479cb9b3d88f30368199d2bf95bd3bdb2b4fba9509d"
   },
   "shards": [
     "../shards/challenge-000.jsonl"
   ],
   "split": "challenge",
-  "supervised_target_tokens": 95341,
+  "supervised_target_tokens": 5222,
   "tokenizer": "../tokenizer/tokenizer.json",
-  "tokenizer_sha256": "14dbf2f02578324a3e48f7903b9a239d06c87ec9abc673990916f776bef7ee32",
-  "total_formatted_tokens": 108560
+  "tokenizer_sha256": "bdd0cd826c6a2579dea17b8b24a218943b7c90c0a4531e589757e0e3d989b6f9",
+  "total_formatted_tokens": 8603
 }

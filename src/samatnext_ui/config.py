@@ -11,7 +11,7 @@ ModelKind = Literal["hybrid", "transformer"]
 @dataclass(frozen=True)
 class ModelConfig:
     model_type: ModelKind
-    vocab_size: int = 32_000
+    vocab_size: int = 24_000
     d_model: int = 1024
     num_layers: int = 24
     num_heads: int = 16

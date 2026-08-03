@@ -1,0 +1,881 @@
+{
+  "all_passed": true,
+  "audit_scope": "accelerated_50_record_spot_check",
+  "formal_200_record_audit_status": "pending",
+  "page_category_coverage": {
+    "commerce": 1,
+    "component-demo": 21,
+    "dashboard": 1,
+    "data-heavy": 1,
+    "documentation": 17,
+    "forms": 5,
+    "navigation": 2,
+    "settings": 2
+  },
+  "record_count": 50,
+  "records": [
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "ant-design-40a85fe93401-0af9c4325d63f6714116",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using ant-design components, based on the Variant Debug example. Include Stack, Typography, Pagination.",
+      "source": "ant-design/ant-design",
+      "source_path": "components/pagination/demo/variant-debug.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "ant-design-40a85fe93401-35b893411bf854aa3d66",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using ant-design components, based on the Content example. Include Stack, Alert.",
+      "source": "ant-design/ant-design",
+      "source_path": "components/alert/design/demo/content.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "ant-design-40a85fe93401-69c78e7116ee9e5cf5d6",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using ant-design components, based on the Size example. Include Stack, RadioGroup, Button, Drawer. Use interface copy including \"Open Drawer\".",
+      "source": "ant-design/ant-design",
+      "source_path": "components/drawer/demo/size.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "ant-design-40a85fe93401-6d9aa778b819739456ee",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using ant-design components, based on the Warning example. Include Typography, Alert, Input. Use interface copy including \"Open single page to check the console\".",
+      "source": "ant-design/ant-design",
+      "source_path": "components/config-provider/demo/warning.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "ant-design-40a85fe93401-73f85ec8d113d21c5ebc",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using ant-design components, based on the Debug Block example. Include Form, Button. Use interface copy including \"Submit\".",
+      "source": "ant-design/ant-design",
+      "source_path": "components/button/demo/debug-block.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "ant-design-40a85fe93401-931e5a55b0db6da08139",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using ant-design components, based on the Style Class example. Include Button, Stack, Alert. Use interface copy including \"Create Now\".",
+      "source": "ant-design/ant-design",
+      "source_path": "components/empty/demo/style-class.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "ant-design-40a85fe93401-964f96ddcddb2d520d5e",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using ant-design components, based on the Size example. Include RadioGroup, Separator, Stack, Button. Use interface copy including \"Large\", \"Medium\", \"Small\", \"Preview\", \"Primary\", \"Default\".",
+      "source": "ant-design/ant-design",
+      "source_path": "components/button/demo/size.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "ant-design-40a85fe93401-a5c8913b482dae840414-part-001",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using ant-design components. Include Stack, Button, Menu. Use interface copy including \"Danger\".",
+      "source": "ant-design/ant-design",
+      "source_path": "components/dropdown/demo/dropdown-button.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "ant-design-40a85fe93401-abe8f943b79661282d51-part-000",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using ant-design components. Include Stack, Alert, Typography.",
+      "source": "ant-design/ant-design",
+      "source_path": "components/alert/design/demo/action.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "ant-design-40a85fe93401-f22d9b1e0d565cc15df3",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using ant-design components, based on the Style Class example. Include Stack, Spinner.",
+      "source": "ant-design/ant-design",
+      "source_path": "components/spin/demo/style-class.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "ant-design-pro-bb40867ae3ef-7fa91bc7f71f770251de",
+      "page_category": "settings",
+      "passed": true,
+      "prompt": "Create a settings React interface using ant-design-pro components, based on the Index example. Include Container, Table.",
+      "source": "ant-design/ant-design-pro",
+      "source_path": "src/pages/profile/basic/index.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "ant-design-pro-bb40867ae3ef-c97000938a063e7d66dc",
+      "page_category": "settings",
+      "passed": true,
+      "prompt": "Create a settings React interface using ant-design-pro components, based on the Base example. Include Form, Input, Textarea, Select.",
+      "source": "ant-design/ant-design-pro",
+      "source_path": "src/pages/account/settings/components/base.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "chakra-ui-f6747f9c4ef6-07056fb59e2071b5c351",
+      "page_category": "navigation",
+      "passed": true,
+      "prompt": "Create a navigation React interface using chakra-ui components, based on the Breadcrumb Basic example. Include Breadcrumb. Use interface copy including \"Docs\", \"Components\", \"Props\".",
+      "source": "chakra-ui/chakra-ui",
+      "source_path": "apps/compositions/src/examples/breadcrumb-basic.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "chakra-ui-f6747f9c4ef6-1941dd00886b553913fc",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using chakra-ui components, based on the Tree View Mutation example. Include List, Stack, Button. Use interface copy including \"Tree\".",
+      "source": "chakra-ui/chakra-ui",
+      "source_path": "apps/compositions/src/examples/tree-view-mutation.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "chakra-ui-f6747f9c4ef6-2c8ce3cc573f20803771",
+      "page_category": "data-heavy",
+      "passed": true,
+      "prompt": "Create a data-heavy React interface using chakra-ui components, based on the Slider Size Table example. Include Content, Slider.",
+      "source": "chakra-ui/chakra-ui",
+      "source_path": "apps/compositions/src/examples/slider-size-table.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "chakra-ui-f6747f9c4ef6-2ca4fb24a2f7b142c095",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using chakra-ui components, based on the Popover Nested example. Include Popover, Button, Typography. Use interface copy including \"Click me\", \"Open Nested Popover\", \"Some nested popover content\".",
+      "source": "chakra-ui/chakra-ui",
+      "source_path": "apps/compositions/src/examples/popover-nested.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "chakra-ui-f6747f9c4ef6-5118ee2a4006788cd457",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using chakra-ui components, based on the Tabs With Custom Indicator example. Include Tabs. Use interface copy including \"Members\", \"Projects\", \"Settings\", \"Manage your team members\", \"Manage your projects\", \"Manage your settings\".",
+      "source": "chakra-ui/chakra-ui",
+      "source_path": "apps/compositions/src/examples/tabs-with-custom-indicator.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "chakra-ui-f6747f9c4ef6-6199a59829720c657851",
+      "page_category": "forms",
+      "passed": true,
+      "prompt": "Create a forms React interface using chakra-ui components, based on the Select With Invalid example. Include Form, Select. Use interface copy including \"Select framework\", \"This is an error\".",
+      "source": "chakra-ui/chakra-ui",
+      "source_path": "apps/compositions/src/examples/select-with-invalid.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "chakra-ui-f6747f9c4ef6-6ecc1e08e9e935261472",
+      "page_category": "forms",
+      "passed": true,
+      "prompt": "Create a forms React interface using chakra-ui components, based on the Color Picker With Hook Form example. Include Stack, Select, Button. Use interface copy including \"Submit\".",
+      "source": "chakra-ui/chakra-ui",
+      "source_path": "apps/compositions/src/examples/color-picker-with-hook-form.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "chakra-ui-f6747f9c4ef6-c5709c62f8d2fd58b0c2",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using chakra-ui components, based on the Checkbox Card Explorer Demo example. Include Checkbox, Box, Typography, Button. Use interface copy including \"Next.js\", \"A React framework for building web apps.\", \"Learn More\".",
+      "source": "chakra-ui/chakra-ui",
+      "source_path": "apps/compositions/src/examples/checkbox-card-explorer-demo.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "headless-ui-eea57cf46fd6-3a3bf13eaf3ef6226f18",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using headless-ui components, based on the Dialog Scroll Issue example. Include Overlay, Dialog.",
+      "source": "tailwindlabs/headlessui",
+      "source_path": "playgrounds/react/page-examples/dialog/dialog-scroll-issue.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "headless-ui-eea57cf46fd6-c8535bc47ffe48138a4a-part-000",
+      "page_category": "forms",
+      "passed": true,
+      "prompt": "Create a forms React interface using headless-ui components. Include Switch, RadioGroup, Form, Content, Select. Use interface copy including \"Enable notifications\", \"Apple\", \"Banana\", \"Assigned to:\".",
+      "source": "tailwindlabs/headlessui",
+      "source_path": "playgrounds/react/page-examples/combinations/form.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mantine-0f57eaf5ae90-0ef5667f9ff3721c4eaa-part-001",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mantine components. Include Table, Typography. Use interface copy including \"Online\", \"rtt\", \"downlink\", \"effectiveType\", \"saveData\".",
+      "source": "mantinedev/mantine",
+      "source_path": "packages/@docs/demos/src/demos/hooks/use-network/use-network.demo.usage.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mantine-0f57eaf5ae90-385bf9aa0b352b0d60fe",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mantine components, based on the Form.Demo.Watch List example. Include Stack, Typography, Input, Button, Content. Use interface copy including \"Total: $\", \"Remove\", \"Add product\".",
+      "source": "mantinedev/mantine",
+      "source_path": "packages/@docs/demos/src/demos/form/Form.demo.watchList.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mantine-0f57eaf5ae90-a479865e71f4aaca065c",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mantine components, based on the Drawer.Demo.Transition End example. Include Drawer, Stack, Button. Use interface copy including \"Clear data in onClose\", \"Clear data in onExitTransitionEnd\".",
+      "source": "mantinedev/mantine",
+      "source_path": "packages/@docs/demos/src/demos/core/Drawer/Drawer.demo.transitionEnd.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-219bc621aa3447683d60",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mui components, based on the Floating Action Button Zoom example. Include Typography, Box, Header, Tabs, Button.",
+      "source": "mui/material-ui",
+      "source_path": "docs/data/material/components/floating-action-button/FloatingActionButtonZoom.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-229d0e4e62c639895522",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mui components, based on the Free Solo Create Option Dialog example. Include Select, Input, Dialog, Button. Use interface copy including \"Add a new film\", \"Did you miss any film in our list? Please, add it!\", \"Cancel\", \"Add\".",
+      "source": "mui/material-ui",
+      "source_path": "docs/data/material/components/autocomplete/FreeSoloCreateOptionDialog.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-2ef6610a59c825b3d209",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mui components, based on the Content example. Include Card, Header, Navigation, Grid, Input, Button, Tooltip, Typography. Use interface copy including \"Add user\", \"No users for this project yet\".",
+      "source": "mui/material-ui",
+      "source_path": "docs/src/pages/premium-themes/paperbase/Content.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-3fb58a2c0318798fadf8",
+      "page_category": "dashboard",
+      "passed": true,
+      "prompt": "Create a dashboard React interface using mui components, based on the Main Grid example. Include Box, Typography, Grid, Stack. Use interface copy including \"Overview\", \"Details\".",
+      "source": "mui/material-ui",
+      "source_path": "docs/data/material/getting-started/templates/dashboard/components/MainGrid.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-564efee5f53b7756f8a2",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mui components, based on the Responsive Font Sizes example. Include Typography. Use interface copy including \"Responsive h3\", \"Responsive h4\", \"Responsive h5\".",
+      "source": "mui/material-ui",
+      "source_path": "docs/data/material/customization/typography/ResponsiveFontSizes.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-56db40f4085bb3ccaeb1",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mui components, based on the Menubar example. Include List, Content, Typography, Separator, Box.",
+      "source": "mui/material-ui",
+      "source_path": "docs/data/material/components/menubar/components/Menubar.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-63dce608be5ddfab09fb-part-001",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mui components. Include Box, Grid, Typography, List, Avatar, Content. Use interface copy including \"Avatar with text\", \"Avatar with text and icon\".",
+      "source": "mui/material-ui",
+      "source_path": "docs/data/material/components/lists/InteractiveList.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-7010dfbad192a8d1c3dc",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mui components, based on the Customized Menus example. Include Menu, Button, Separator. Use interface copy including \"Options\", \"Edit\", \"Duplicate\", \"Archive\", \"More\".",
+      "source": "mui/material-ui",
+      "source_path": "docs/data/material/components/menus/CustomizedMenus.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-7af2568a7c63b7742b1b-part-001",
+      "page_category": "commerce",
+      "passed": true,
+      "prompt": "Create a commerce React interface using mui components. Include Stack, Box, Typography, Content, Input, Form, Checkbox. Use interface copy including \"Credit card\", \"Card number\", \"CVV\", \"Name\", \"Expiration date\".",
+      "source": "mui/material-ui",
+      "source_path": "docs/data/material/getting-started/templates/checkout/components/PaymentForm.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-85f8dca207dbb68bfae4",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mui components, based on the Globally Customized Options example. Include Box, Stack, Select, Input.",
+      "source": "mui/material-ui",
+      "source_path": "docs/data/material/components/autocomplete/GloballyCustomizedOptions.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-8e1aa163795d44acf8fe",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mui components, based on the Prominent App Bar example. Include Box, Header, Button, Typography. Use interface copy including \"MUI\".",
+      "source": "mui/material-ui",
+      "source_path": "docs/data/material/components/app-bar/ProminentAppBar.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-95f59d3b07fdc27c5179",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mui components, based on the Elevate App Bar example. Include Header, Navigation, Typography, Container, Box. Use interface copy including \"Scroll to elevate App bar\".",
+      "source": "mui/material-ui",
+      "source_path": "docs/data/material/components/app-bar/ElevateAppBar.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-99bf2491c8455a4ca35e",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mui components, based on the Paperbase example. Include Typography, Link, Box. Use interface copy including \"Copyright \u00a9    .\", \"Your Website\".",
+      "source": "mui/material-ui",
+      "source_path": "docs/src/pages/premium-themes/paperbase/Paperbase.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-a6a078fa93d5d2ecbafe",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mui components, based on the App App Bar example. Include Box, Link. Use interface copy including \"onepirate\", \"Sign In\", \"Sign Up\".",
+      "source": "mui/material-ui",
+      "source_path": "docs/src/pages/premium-themes/onepirate/modules/views/AppAppBar.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-cae0f282bf885626b486",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mui components, based on the Indeterminate Checkbox example. Include Box, Form, Checkbox.",
+      "source": "mui/material-ui",
+      "source_path": "docs/data/material/components/checkboxes/IndeterminateCheckbox.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "mui-6cca37e953d7-d4768581b2957e8ab6a1",
+      "page_category": "documentation",
+      "passed": true,
+      "prompt": "Create a documentation React interface using mui components, based on the Music Player Slider example. Include Box, Typography, Slider, Button, Stack. Use interface copy including \"Jun Pulse\", \"Chilling Sunday \u0e04\u0e19\u0e40\u0e01\u0e48\u0e32\u0e40\u0e02\u0e32\u0e17\u0e33\u0e44\u0e27\u0e49\u0e14\u0e35\".",
+      "source": "mui/material-ui",
+      "source_path": "docs/data/material/components/slider/MusicPlayerSlider.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "radix-ui-f7ecd5ab16f5-b283b1c8db2ca00c8fd5-part-005",
+      "page_category": "forms",
+      "passed": true,
+      "prompt": "Create a forms React interface using radix-ui components. Include Select. Use interface copy including \"item\".",
+      "source": "radix-ui/primitives",
+      "source_path": "apps/storybook/stories/select.stories.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "radix-ui-f7ecd5ab16f5-b283b1c8db2ca00c8fd5-part-024",
+      "page_category": "forms",
+      "passed": true,
+      "prompt": "Create a forms React interface using radix-ui components. Include Select. Use interface copy including \"Model S\", \"Modal 3\", \"Model X\", \"Model Y\".",
+      "source": "radix-ui/primitives",
+      "source_path": "apps/storybook/stories/select.stories.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "shadcn-ui-cb2bcd88d93b-04ff81a6501c22bcc21f",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using shadcn-ui components, based on the Kbd Tooltip example. Include Button, Tooltip, Content. Use interface copy including \"Save\", \"Save Changes\", \"Print\", \"Print Document\", \"Ctrl\".",
+      "source": "shadcn-ui/ui",
+      "source_path": "apps/v4/registry/new-york-v4/examples/kbd-tooltip.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "shadcn-ui-cb2bcd88d93b-133807b124245ffe00c5-part-000",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using shadcn-ui components. Include Card, Badge. Use interface copy including \"Invoice #INV-2847\", \"Due March 30, 2026\", \"Pending\".",
+      "source": "shadcn-ui/ui",
+      "source_path": "apps/v4/registry/bases/base/blocks/preview/cards/invoice.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "shadcn-ui-cb2bcd88d93b-15bfc35a1f7a6148095f-part-001",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using shadcn-ui components. Include Avatar.",
+      "source": "shadcn-ui/ui",
+      "source_path": "apps/v4/registry/bases/aria/examples/avatar-example.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "shadcn-ui-cb2bcd88d93b-2bb68184b9afdcae4be2",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using shadcn-ui components, based on the Chart Area Axes example. Include Card, Chart. Use interface copy including \"Area Chart - Axes\", \"Showing total visitors for the last 6 months\".",
+      "source": "shadcn-ui/ui",
+      "source_path": "apps/v4/registry/new-york-v4/charts/chart-area-axes.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "shadcn-ui-cb2bcd88d93b-72c6a789b80acaaad216",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using shadcn-ui components, based on the Field Switch example. Include Form, Switch. Use interface copy including \"Multi-factor authentication\".",
+      "source": "shadcn-ui/ui",
+      "source_path": "apps/v4/registry/new-york-v4/examples/field-switch.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "shadcn-ui-cb2bcd88d93b-975c41e8f0e26bfe10b8",
+      "page_category": "component-demo",
+      "passed": true,
+      "prompt": "Create a component-demo React interface using shadcn-ui components, based on the Chart Radar Icons example. Include Card, Chart. Use interface copy including \"Radar Chart - Icons\", \"Showing total visitors for the last 6 months\".",
+      "source": "shadcn-ui/ui",
+      "source_path": "apps/v4/registry/new-york-v4/charts/chart-radar-icons.tsx"
+    },
+    {
+      "checklist": {
+        "graph_schema": true,
+        "prompt_is_source_derived_description": true,
+        "record_schema": true,
+        "required_components_satisfied": true,
+        "required_copy_satisfied": true,
+        "responsive_constraint_satisfied": true,
+        "source_provenance_present": true
+      },
+      "id": "shadcn-ui-cb2bcd88d93b-b3c6b0d00fd088f58577",
+      "page_category": "navigation",
+      "passed": true,
+      "prompt": "Create a navigation React interface using shadcn-ui components, based on the Sidebar example. Include Sheet, Button, Input, Separator, Tooltip, Skeleton. Use interface copy including \"Sidebar\", \"Displays the mobile sidebar.\".",
+      "source": "shadcn-ui/ui",
+      "source_path": "apps/v4/registry/bases/radix/ui/sidebar.tsx"
+    }
+  ],
+  "release_status": "provisional_screening",
+  "selection_seed": 31415,
+  "selection_sha256": "16aab17c5ececf6da5a0d1e25411fcb86f6b0b1a228441e5de03b8c0fe8c18ef",
+  "source_coverage": {
+    "ant-design/ant-design": 10,
+    "ant-design/ant-design-pro": 2,
+    "chakra-ui/chakra-ui": 8,
+    "mantinedev/mantine": 3,
+    "mui/material-ui": 16,
+    "radix-ui/primitives": 2,
+    "shadcn-ui/ui": 7,
+    "tailwindlabs/headlessui": 2
+  }
+}

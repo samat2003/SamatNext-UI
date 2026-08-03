@@ -1,19 +1,24 @@
 {
+  "minimum_stream_cycles": 18,
   "purpose": "tokenizer_training_train_split_only_before_core1m_selection",
   "record_count": 1773,
-  "release": "ui-library-graph-v2-core1m",
-  "schema_version": 1,
+  "record_order_sha256": "62d87f1aaa787e4e3ba2b22c33f7f03fff683b1e1708ebb82148112e8128ba4f",
+  "record_stream_policy": "cycle_frozen_order_then_mask_at_exact_budget",
+  "release": "ui-library-graph-v2-provisional-screening-core1m",
+  "release_status": "provisional_screening",
+  "schema_version": 2,
+  "screening_supervised_token_budget": 1000000,
   "shard_sha256": {
-    "../tokenizer/training-corpus.txt": "d59e61021b6afdc4ba2550f00a6620bade37d9ee0aed0ada9642fcd55e1ba173"
+    "../tokenizer/training-corpus.txt": "ec3b4ca25ebccc2de18318f137bfc63ee3d53cfad182152fa2cd6f6641cfea7d"
   },
   "shards": [
     "../tokenizer/training-corpus.txt"
   ],
   "split": "train",
-  "supervised_target_tokens": 1605333,
+  "supervised_target_tokens": 58303,
   "tokenizer": "../tokenizer/tokenizer.json",
-  "tokenizer_sha256": "14dbf2f02578324a3e48f7903b9a239d06c87ec9abc673990916f776bef7ee32",
-  "total_formatted_tokens": 1829363,
+  "tokenizer_sha256": "bdd0cd826c6a2579dea17b8b24a218943b7c90c0a4531e589757e0e3d989b6f9",
+  "total_formatted_tokens": 99511,
   "train_pool_shard": "../shards/train-pool-000.jsonl",
-  "train_pool_shard_sha256": "0f809189266053ad6d65e1d73de01ae4e3bb1a5ae881733aa218a2100a6ffa4f"
+  "train_pool_shard_sha256": "d6c7f55e48d9cbf2c52c262f9336f62b0ddebe20e8d07072fc4488f0737c04dd"
 }

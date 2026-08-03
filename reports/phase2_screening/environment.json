@@ -1,0 +1,12 @@
+{
+  "bf16_supported": true,
+  "cuda": "13.0",
+  "deterministic_algorithms": true,
+  "driver": "580.105.08",
+  "gpu": "NVIDIA GH200 480GB",
+  "gpu_total_memory_bytes": 101468602368,
+  "hourly_price_source": "https://lambda.ai/instances",
+  "hourly_price_usd": 2.29,
+  "python": "3.11.15",
+  "pytorch": "2.13.0+cu130"
+}

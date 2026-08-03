@@ -1,5 +1,5 @@
 model_type: transformer
-vocab_size: 32000
+vocab_size: 24000
 num_layers: 24
 d_model: 1024
 num_heads: 16

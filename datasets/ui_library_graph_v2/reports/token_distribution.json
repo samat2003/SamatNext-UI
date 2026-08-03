@@ -1,27 +1,27 @@
 {
   "challenge": {
     "records": 112,
-    "supervised_target_tokens": 95341,
-    "total_formatted_tokens": 108560
+    "supervised_target_tokens": 5222,
+    "total_formatted_tokens": 8603
   },
   "test": {
     "records": 164,
-    "supervised_target_tokens": 137774,
-    "total_formatted_tokens": 158146
+    "supervised_target_tokens": 7069,
+    "total_formatted_tokens": 12446
   },
   "train": {
-    "records": 1088,
-    "supervised_target_tokens": 1000804,
-    "total_formatted_tokens": 1135437
+    "records": 1773,
+    "supervised_target_tokens": 58303,
+    "total_formatted_tokens": 99511
   },
   "train_tokenizer_pool": {
     "records": 1773,
-    "supervised_target_tokens": 1605333,
-    "total_formatted_tokens": 1829363
+    "supervised_target_tokens": 58303,
+    "total_formatted_tokens": 99511
   },
   "validation": {
     "records": 170,
-    "supervised_target_tokens": 149957,
-    "total_formatted_tokens": 171374
+    "supervised_target_tokens": 8188,
+    "total_formatted_tokens": 13862
   }
 }

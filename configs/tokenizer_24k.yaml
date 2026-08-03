@@ -1,0 +1,24 @@
+type: byte_level_bpe
+vocab_size: 24000
+min_frequency: 2
+byte_level: true
+add_prefix_space: false
+special_tokens:
+  - <pad>
+  - <bos>
+  - <eos>
+  - <unk>
+  - <sep>
+  - <user>
+  - <assistant>
+  - <design>
+  - </design>
+  - <component>
+  - </component>
+  - <property>
+  - </property>
+  - <edit>
+  - </edit>
+graph_control_tokens: 64
+legitimate_corpus_entries: 23844
+reserved_unreachable_ids: 156

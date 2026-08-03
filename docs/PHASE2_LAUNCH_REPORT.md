@@ -1,5 +1,10 @@
 # Phase 2 launch report
 
+> Historical note: this report records the original 32K tokenizer gate. It was
+> superseded on 2026-08-03 by the documented 24K provisional-screening
+> amendment and completed matched runs. See `SCREENING_PROTOCOL_AMENDMENT_24K.md`
+> and `../reports/phase2_screening/REPORT.md`.
+
 Status: **stopped at the tokenizer integrity gate; Phase 2 was not launched**.
 
 ## Phase 1

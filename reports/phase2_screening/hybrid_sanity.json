@@ -1,0 +1,43 @@
+{
+  "context_length": 2048,
+  "dtype": "bfloat16",
+  "finite_gradients": true,
+  "finite_losses": true,
+  "mean_loss": 1.7683309078216554,
+  "measured_iterations": 5,
+  "measurements": [
+    {
+      "gradient_norm": 5.90625,
+      "loss": 3.0427513122558594,
+      "step_seconds": 1.0051556909997998
+    },
+    {
+      "gradient_norm": 7.375,
+      "loss": 2.3860175609588623,
+      "step_seconds": 1.015177845999915
+    },
+    {
+      "gradient_norm": 4.625,
+      "loss": 1.6321098804473877,
+      "step_seconds": 1.0059811080000145
+    },
+    {
+      "gradient_norm": 5.875,
+      "loss": 1.1328498125076294,
+      "step_seconds": 1.0325065760000598
+    },
+    {
+      "gradient_norm": 3.75,
+      "loss": 0.6479259729385376,
+      "step_seconds": 1.0199323940000795
+    }
+  ],
+  "median_step_seconds": 1.015177845999915,
+  "microbatch": 12,
+  "model": "hybrid",
+  "peak_allocated_bytes": 61085838336,
+  "peak_reserved_bytes": 61612228608,
+  "status": "passed",
+  "vram_headroom_fraction": 0.3927951388888889,
+  "warmup_iterations": 5
+}

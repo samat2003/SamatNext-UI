@@ -1,38 +1,38 @@
 {
   "challenge": {
-    "component-demo": 56787,
-    "dashboard": 920,
-    "data-heavy": 1419,
-    "documentation": 15285,
-    "forms": 16384,
-    "navigation": 4546
+    "component-demo": 3171,
+    "dashboard": 34,
+    "data-heavy": 107,
+    "documentation": 938,
+    "forms": 792,
+    "navigation": 180
   },
   "test": {
-    "commerce": 2545,
-    "component-demo": 60116,
-    "dashboard": 5385,
-    "data-heavy": 5987,
-    "documentation": 42026,
-    "forms": 17460,
-    "navigation": 4255
+    "commerce": 108,
+    "component-demo": 3056,
+    "dashboard": 183,
+    "data-heavy": 423,
+    "documentation": 2319,
+    "forms": 813,
+    "navigation": 167
   },
   "train": {
-    "commerce": 15581,
-    "component-demo": 335394,
-    "dashboard": 34125,
-    "data-heavy": 64771,
-    "documentation": 166102,
-    "forms": 254461,
-    "navigation": 125861,
-    "settings": 4509
+    "commerce": 660,
+    "component-demo": 24860,
+    "dashboard": 1138,
+    "data-heavy": 2587,
+    "documentation": 17399,
+    "forms": 7458,
+    "navigation": 4020,
+    "settings": 181
   },
   "validation": {
-    "commerce": 474,
-    "component-demo": 86859,
-    "dashboard": 2960,
-    "data-heavy": 2162,
-    "documentation": 38058,
-    "forms": 11979,
-    "navigation": 7465
+    "commerce": 30,
+    "component-demo": 4840,
+    "dashboard": 174,
+    "data-heavy": 199,
+    "documentation": 2128,
+    "forms": 459,
+    "navigation": 358
   }
 }

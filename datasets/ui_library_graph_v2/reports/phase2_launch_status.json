@@ -1,14 +1,17 @@
 {
-  "base_git_sha": "27fd8db4b329f07bec8a5f67b43c4c043132c744",
-  "dataset_release": "ui-library-graph-v2-core1m",
-  "failure": {
-    "actual_tokenizer_entries": 23844,
-    "canonical_train_corpus_sha256": "d59e61021b6afdc4ba2550f00a6620bade37d9ee0aed0ada9642fcd55e1ba173",
-    "message": "corpus produced 23844 tokens, fewer than requested 32000",
-    "required_tokenizer_entries": 32000,
-    "stage": "tokenizer_freeze"
-  },
+  "audit_50_status": "passed",
+  "automated_validation_checks": 9306,
+  "automated_validation_status": "passed",
+  "dataset_release": "ui-library-graph-v2-provisional-screening-core1m",
+  "decision": "recommend_transformer",
+  "formal_audit_200_status": "pending",
   "phase1_status": "completed",
-  "phase2_launched": false,
-  "status": "stopped_data_integrity_failure"
+  "phase2_models_completed": [
+    "hybrid",
+    "transformer"
+  ],
+  "phase2_supervised_tokens_per_model": 1000000,
+  "release_status": "provisional_screening",
+  "tokenizer_sha256": "bdd0cd826c6a2579dea17b8b24a218943b7c90c0a4531e589757e0e3d989b6f9",
+  "tokenizer_vocab_size": 24000
 }

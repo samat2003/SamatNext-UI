@@ -1,0 +1,13 @@
+{
+  "embedding_parameters": 24576000,
+  "ffn_parameters": 299040768,
+  "model_type": "transformer",
+  "normalization_parameters": 50176,
+  "sequence_mixer_parameters": 100663296,
+  "tied_weight_aliases": [
+    "lm_head.weight -> token_embeddings.weight"
+  ],
+  "total_parameters": 424330240,
+  "trainable_parameters": 424330240,
+  "unique_parameters": 424330240
+}

@@ -1,0 +1,13 @@
+{
+  "embedding_parameters": 16384,
+  "ffn_parameters": 24576,
+  "model_type": "smoke_hybrid",
+  "normalization_parameters": 288,
+  "sequence_mixer_parameters": 17736,
+  "tied_weight_aliases": [
+    "lm_head.weight -> token_embeddings.weight"
+  ],
+  "total_parameters": 58984,
+  "trainable_parameters": 58984,
+  "unique_parameters": 58984
+}

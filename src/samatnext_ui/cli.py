@@ -60,8 +60,8 @@ def main(argv: list[str] | None = None) -> int:
         tokenizer_path = args.tokenizer or args.data_manifest.parent / str(manifest["tokenizer"])
         tokenizer = ByteBPETokenizer.load(tokenizer_path)
         config = hybrid_config() if args.model == "hybrid" else transformer_config()
-        if tokenizer.vocab_size != 32_000:
-            raise ValueError("production tokenizer must contain exactly 32000 tokens")
+        if tokenizer.vocab_size != 24_000:
+            raise ValueError("screening tokenizer must contain exactly 24000 tokens")
     sequences: list[list[int]] = []
     user_lengths: list[int] = []
     for record in records:

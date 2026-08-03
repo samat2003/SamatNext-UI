@@ -1,0 +1,17 @@
+{
+  "checks": {
+    "passed": 9306,
+    "total": 9306
+  },
+  "failures": [],
+  "release_status": "provisional_screening",
+  "source_lock_sha256": "8dcec8e538ee1d27b6e12cbdb035d1b831905007cec1604c5c5dfe4aa245a035",
+  "split_record_counts": {
+    "challenge": 112,
+    "test": 164,
+    "train": 1773,
+    "validation": 170
+  },
+  "status": "passed",
+  "tokenizer_sha256": "bdd0cd826c6a2579dea17b8b24a218943b7c90c0a4531e589757e0e3d989b6f9"
+}

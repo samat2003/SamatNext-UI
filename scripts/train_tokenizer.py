@@ -14,7 +14,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--vocab-size", type=int, default=32_000)
+    parser.add_argument("--vocab-size", type=int, default=24_000)
     parser.add_argument("--min-frequency", type=int, default=2)
     args = parser.parse_args()
     manifest = json.loads(args.data_manifest.read_text(encoding="utf-8"))
