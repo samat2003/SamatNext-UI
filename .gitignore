@@ -16,3 +16,5 @@ telemetry*.jsonl
 *.pt
 *.pth
 *.bin
+.aider*
+.env
