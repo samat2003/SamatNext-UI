@@ -11,6 +11,7 @@ import pytest
 
 from pool_harness.acquisition import acquire_repository
 from pool_harness.catalog import load_source_catalog
+from pool_harness.cli import main as pool_harness_main
 from pool_harness.inspector import inspect_repository
 from pool_harness.models import RepoManifest, RepoState, SourceEntry
 from pool_harness.runner import (
@@ -562,6 +563,33 @@ def test_verification_summary_and_index_are_separate_from_sources(tmp_path: Path
     assert summary_path.exists()
     assert (tmp_path / "pool" / "manifests" / "verification-index.jsonl").exists()
     assert not (tmp_path / "pool" / "sources").exists()
+
+
+def test_cli_validates_catalog_and_plans_without_execution(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert pool_harness_main(["validate-catalog", str(CATALOG_PATH)]) == 0
+    assert json.loads(capsys.readouterr().out) == {"sources": 18, "valid": True}
+
+    repository_manifest = tmp_path / "repository.json"
+    repository_manifest.write_text(
+        json.dumps(
+            RepoManifest(
+                internal_id="fixture",
+                url="https://github.com/test/fixture",
+                org="test",
+                repo_name="fixture",
+                group="official-libraries",
+                commit_sha="f" * 40,
+                package_manager="npm",
+                available_commands={"test": "vitest run"},
+            ).to_dict()
+        ),
+        encoding="utf-8",
+    )
+    assert pool_harness_main(["plan-verification", str(repository_manifest)]) == 0
+    planned = json.loads(capsys.readouterr().out)
+    assert planned["commands"][0]["argv"] == ["npm", "install"]
 
 
 def test_count_repository_stats(tmp_path: Path) -> None:

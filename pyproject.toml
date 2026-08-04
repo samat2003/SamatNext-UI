@@ -23,6 +23,7 @@ dev = [
 
 [project.scripts]
 samatnext-train = "samatnext_ui.cli:main"
+pool-harness = "pool_harness.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
