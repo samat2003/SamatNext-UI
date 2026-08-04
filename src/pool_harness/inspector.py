@@ -1,77 +1,222 @@
 from __future__ import annotations
 
 import json
+import os
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+from .statistics import SKIP_DIRS
+
+ROLE_DIRECTORY_NAMES = {
+    "applications": frozenset({"app", "apps", "applications"}),
+    "packages": frozenset({"package", "packages"}),
+    "examples": frozenset({"demo", "demos", "example", "examples"}),
+    "stories": frozenset({"stories", "story"}),
+    "tests": frozenset({"__tests__", "test", "tests"}),
+    "fixtures": frozenset({"__fixtures__", "fixture", "fixtures"}),
+    "documentation": frozenset({"docs", "documentation"}),
+}
+
+
+def _iter_files(repo_path: Path) -> Iterator[tuple[Path, list[str], list[str]]]:
+    for root, dirs, files in os.walk(repo_path, topdown=True, followlinks=False):
+        dirs[:] = sorted(directory for directory in dirs if directory not in SKIP_DIRS)
+        yield Path(root), dirs, sorted(files)
+
+
+def _detect_roles(repo_path: Path) -> dict[str, list[str]]:
+    roles: dict[str, list[str]] = {role: [] for role in (*ROLE_DIRECTORY_NAMES, "configuration")}
+
+    def add(role: str, path: Path) -> None:
+        relative = str(path.relative_to(repo_path))
+        if relative not in roles[role]:
+            roles[role].append(relative)
+
+    for root, directories, files in _iter_files(repo_path):
+        for directory in directories:
+            role_name = directory.lower()
+            directory_path = root / directory
+            for role, names in ROLE_DIRECTORY_NAMES.items():
+                if role_name in names:
+                    add(role, directory_path)
+
+        for filename in files:
+            file_path = root / filename
+            lower_name = filename.lower()
+            if lower_name.startswith(("license", "copying")):
+                add("documentation", file_path)
+            if lower_name.endswith((".stories.js", ".stories.jsx", ".stories.ts", ".stories.tsx")):
+                add("stories", file_path)
+            if ".test." in lower_name or ".spec." in lower_name:
+                add("tests", file_path)
+            if lower_name.endswith((".md", ".mdx")):
+                add("documentation", file_path)
+            if lower_name.endswith(
+                (".config.js", ".config.cjs", ".config.mjs", ".config.ts")
+            ) or Path(filename).suffix.lower() in {".json", ".toml", ".yaml", ".yml"}:
+                add("configuration", file_path)
+
+    for paths in roles.values():
+        paths.sort()
+    return roles
+
+
+def _read_package_json(repo_path: Path) -> dict[str, Any]:
+    pkg_json = repo_path / "package.json"
+    if not pkg_json.exists():
+        return {}
+    with pkg_json.open(encoding="utf-8") as handle:
+        data: Any = json.load(handle)
+    if not isinstance(data, dict):
+        raise ValueError("package.json must contain a JSON object")
+    return data
+
+
+def _detect_package_manager(repo_path: Path, pkg_data: dict[str, Any]) -> str | None:
+    if (repo_path / "pnpm-lock.yaml").exists():
+        return "pnpm"
+    if (repo_path / "yarn.lock").exists():
+        return "yarn"
+    if (repo_path / "package-lock.json").exists():
+        return "npm"
+    if (repo_path / "bun.lockb").exists() or (repo_path / "bun.lock").exists():
+        return "bun"
+
+    package_manager = pkg_data.get("packageManager")
+    if isinstance(package_manager, str):
+        manager = package_manager.split("@", 1)[0]
+        if manager in {"npm", "pnpm", "yarn", "bun"}:
+            return manager
+    return None
+
+
+def _detect_runtime_versions(repo_path: Path, pkg_data: dict[str, Any]) -> dict[str, str]:
+    versions: dict[str, str] = {}
+    engines = pkg_data.get("engines")
+    if isinstance(engines, dict):
+        for runtime, version in engines.items():
+            if isinstance(runtime, str) and isinstance(version, str):
+                versions[runtime] = version
+
+    for filename, runtime in ((".nvmrc", "node"), (".node-version", "node")):
+        path = repo_path / filename
+        if path.exists() and runtime not in versions:
+            value = path.read_text(encoding="utf-8").strip()
+            if value:
+                versions[runtime] = value
+
+    tool_versions = repo_path / ".tool-versions"
+    if tool_versions.exists():
+        for line in tool_versions.read_text(encoding="utf-8").splitlines():
+            parts = line.split()
+            if len(parts) >= 2 and parts[0] not in versions:
+                versions[parts[0]] = parts[1]
+
+    volta = pkg_data.get("volta")
+    if isinstance(volta, dict):
+        for runtime, version in volta.items():
+            if isinstance(runtime, str) and isinstance(version, str):
+                versions.setdefault(runtime, version)
+    return versions
+
 
 def inspect_repository(repo_path: Path) -> dict[str, Any]:
-    """Detect package manager, frameworks, licenses, and basic structure."""
-    pkg_json = repo_path / "package.json"
-    pkg_data: dict[str, Any] = {}
-    if pkg_json.exists():
-        with open(pkg_json, encoding="utf-8") as f:
-            pkg_data = json.load(f)
+    """Detect package tooling, frameworks, licenses, runtime, and source roles."""
+    pkg_data = _read_package_json(repo_path)
+    dependencies: dict[str, Any] = {}
+    for dependency_group in (
+        "dependencies",
+        "devDependencies",
+        "peerDependencies",
+        "optionalDependencies",
+    ):
+        values = pkg_data.get(dependency_group, {})
+        if isinstance(values, dict):
+            dependencies.update(values)
 
-    package_manager: str | None = None
-    if (repo_path / "pnpm-lock.yaml").exists():
-        package_manager = "pnpm"
-    elif (repo_path / "yarn.lock").exists():
-        package_manager = "yarn"
-    elif (repo_path / "package-lock.json").exists():
-        package_manager = "npm"
-    elif (repo_path / "bun.lockb").exists():
-        package_manager = "bun"
+    package_manager = _detect_package_manager(repo_path, pkg_data)
 
-    workspace_type: str | None = None
+    workspace_types: list[str] = []
     if pkg_data.get("workspaces"):
-        workspace_type = "npm-workspaces"
+        workspace_types.append("npm-workspaces")
     if (repo_path / "pnpm-workspace.yaml").exists():
-        workspace_type = "pnpm-workspaces"
-    if (repo_path / "nx.json").exists():
-        workspace_type = "nx"
-    if (repo_path / "turbo.json").exists():
-        workspace_type = "turborepo"
+        workspace_types.append("pnpm-workspaces")
+    if (repo_path / "nx.json").exists() or "nx" in dependencies:
+        workspace_types.append("nx")
+    if (repo_path / "turbo.json").exists() or "turbo" in dependencies:
+        workspace_types.append("turborepo")
 
-    dependencies = {**pkg_data.get("dependencies", {}), **pkg_data.get("devDependencies", {})}
     frameworks: list[str] = []
-    component_systems: list[str] = []
-
     if "react" in dependencies:
         frameworks.append("react")
-    if "next" in dependencies:
+    if "next" in dependencies or (repo_path / "next.config.js").exists():
         frameworks.append("next.js")
-    if "vite" in dependencies:
+    if "vite" in dependencies or (repo_path / "vite.config.ts").exists():
         frameworks.append("vite")
+    if (
+        any(name.startswith("@storybook/") for name in dependencies)
+        or (repo_path / ".storybook").exists()
+    ):
+        frameworks.append("storybook")
 
-    if any(k.startswith("@radix-ui/") for k in dependencies):
-        component_systems.append("radix")
-    if any(k.startswith("@mui/") for k in dependencies):
-        component_systems.append("mui")
-    if any(k.startswith("@chakra-ui/") for k in dependencies):
-        component_systems.append("chakra")
-    if any(k.startswith("@mantine/") for k in dependencies):
-        component_systems.append("mantine")
-    if "antd" in dependencies:
+    component_systems: list[str] = []
+    dependency_prefixes = {
+        "radix": ("@radix-ui/",),
+        "mui": ("@mui/", "@base-ui-components/"),
+        "chakra": ("@chakra-ui/",),
+        "mantine": ("@mantine/",),
+        "ark": ("@ark-ui/",),
+        "zag": ("@zag-js/",),
+        "react-aria": ("react-aria-components", "@react-aria/"),
+        "carbon": ("@carbon/",),
+        "fluent": ("@fluentui/",),
+        "heroui": ("@heroui/",),
+    }
+    for component, prefixes in dependency_prefixes.items():
+        if any(
+            name == prefix or name.startswith(prefix)
+            for name in dependencies
+            for prefix in prefixes
+        ):
+            component_systems.append(component)
+    if "antd" in dependencies or "@ant-design/pro-components" in dependencies:
         component_systems.append("antd")
-    if any(k.startswith("@heroui/") for k in dependencies):
-        component_systems.append("heroui")
+    if "primereact" in dependencies:
+        component_systems.append("primereact")
 
     scripts = pkg_data.get("scripts", {})
+    if not isinstance(scripts, dict) or not all(
+        isinstance(name, str) and isinstance(command, str) for name, command in scripts.items()
+    ):
+        raise ValueError("package.json scripts must be a string-to-string object")
 
-    license_files: list[str] = []
+    runtime_versions = _detect_runtime_versions(repo_path, pkg_data)
+    roles = _detect_roles(repo_path)
+    license_files = sorted(
+        str(path.relative_to(repo_path))
+        for root, _, files in _iter_files(repo_path)
+        for filename in files
+        if filename.lower().startswith(("license", "copying"))
+        for path in (root / filename,)
+    )
     declared_license = pkg_data.get("license")
-    for p in repo_path.rglob("LICENSE*"):
-        if p.is_file():
-            license_files.append(str(p.relative_to(repo_path)))
+    if isinstance(declared_license, dict):
+        declared_license = declared_license.get("type")
+    if not isinstance(declared_license, str):
+        declared_license = None
 
     return {
         "package_manager": package_manager,
-        "workspace_type": workspace_type,
+        "workspace_type": "+".join(workspace_types) if workspace_types else None,
         "frameworks": frameworks,
         "component_systems": component_systems,
         "scripts": scripts,
-        "engines": pkg_data.get("engines", {}),
+        "engines": runtime_versions,
+        "runtime_versions": runtime_versions,
         "license_files": license_files,
         "declared_license": declared_license,
+        "applications": roles["applications"],
+        "packages": roles["packages"],
+        "role_paths": roles,
     }

@@ -137,8 +137,12 @@ def run_pool_acquisition(source_manifest_path: Path, pool_dir: Path) -> list[Rep
             manifest.detected_component_systems = inspection["component_systems"]
             manifest.available_commands = inspection["scripts"]
             manifest.required_node_version = inspection["engines"].get("node")
+            manifest.runtime_versions = inspection.get("runtime_versions", inspection["engines"])
             manifest.license_files = inspection["license_files"]
             manifest.declared_license = inspection["declared_license"]
+            manifest.applications = inspection.get("applications", [])
+            manifest.packages = inspection.get("packages", [])
+            manifest.role_paths = inspection.get("role_paths", {})
 
             stats = count_repository_stats(source_path)
             manifest.file_count = stats["file_count"]

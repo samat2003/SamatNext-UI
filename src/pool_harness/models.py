@@ -59,6 +59,8 @@ class RepoManifest:
     detected_component_systems: list[str] = field(default_factory=list)
     applications: list[str] = field(default_factory=list)
     packages: list[str] = field(default_factory=list)
+    runtime_versions: dict[str, str] = field(default_factory=dict)
+    role_paths: dict[str, list[str]] = field(default_factory=dict)
     available_commands: dict[str, str] = field(default_factory=dict)
     state: RepoState = RepoState.ACQUIRED
     token_count: int = 0
@@ -90,6 +92,8 @@ class RepoManifest:
             "detected_component_systems": self.detected_component_systems,
             "applications": self.applications,
             "packages": self.packages,
+            "runtime_versions": self.runtime_versions,
+            "role_paths": self.role_paths,
             "available_commands": self.available_commands,
             "state": self.state.value,
             "token_count": self.token_count,

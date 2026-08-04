@@ -11,6 +11,7 @@ import pytest
 
 from pool_harness.acquisition import acquire_repository
 from pool_harness.catalog import load_source_catalog
+from pool_harness.inspector import inspect_repository
 from pool_harness.models import RepoManifest, RepoState, SourceEntry
 from pool_harness.runner import (
     load_existing_manifests,
@@ -102,6 +103,63 @@ def test_acquisition_ref_failure_leaves_no_partial_snapshot(tmp_path: Path) -> N
     group_dir = pool_dir / "sources" / "official-libraries"
     assert not (group_dir / "failed-fixture").exists()
     assert list(group_dir.glob(".failed-fixture-*")) == []
+
+
+def test_inspector_detects_tooling_frameworks_and_repository_roles(tmp_path: Path) -> None:
+    (tmp_path / "package.json").write_text(
+        json.dumps(
+            {
+                "packageManager": "pnpm@9.0.0",
+                "workspaces": ["apps/*", "packages/*"],
+                "engines": {"node": ">=20", "pnpm": ">=9"},
+                "scripts": {"build": "vite build", "test": "vitest run"},
+                "dependencies": {
+                    "react": "^18",
+                    "next": "^14",
+                    "@storybook/react": "^8",
+                    "@ark-ui/react": "^1",
+                    "@zag-js/accordion": "^0",
+                    "@carbon/react": "^1",
+                    "@fluentui/react-components": "^9",
+                    "primereact": "^10",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "pnpm-lock.yaml").write_text("lockfileVersion: 9\n", encoding="utf-8")
+    (tmp_path / "nx.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "turbo.json").write_text("{}", encoding="utf-8")
+    (tmp_path / ".nvmrc").write_text("20\n", encoding="utf-8")
+    (tmp_path / ".storybook").mkdir()
+    for relative in (
+        "apps/site/src/app.tsx",
+        "packages/button/src/button.tsx",
+        "examples/basic/main.tsx",
+        "stories/Button.stories.tsx",
+        "tests/button.test.ts",
+        "fixtures/button.json",
+        "docs/guide.mdx",
+        "LICENSE",
+    ):
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("fixture\n", encoding="utf-8")
+
+    inspection = inspect_repository(tmp_path)
+
+    assert inspection["package_manager"] == "pnpm"
+    assert inspection["workspace_type"] == "npm-workspaces+nx+turborepo"
+    assert inspection["frameworks"] == ["react", "next.js", "storybook"]
+    assert inspection["component_systems"] == ["ark", "zag", "carbon", "fluent", "primereact"]
+    assert inspection["runtime_versions"] == {"node": ">=20", "pnpm": ">=9"}
+    assert "apps" in inspection["applications"]
+    assert "packages" in inspection["packages"]
+    assert "stories/Button.stories.tsx" in inspection["role_paths"]["stories"]
+    assert "tests/button.test.ts" in inspection["role_paths"]["tests"]
+    assert "fixtures" in inspection["role_paths"]["fixtures"]
+    assert "docs" in inspection["role_paths"]["documentation"]
+    assert inspection["license_files"] == ["LICENSE"]
 
 
 def test_official_source_catalog_is_complete_and_unresolved() -> None:
