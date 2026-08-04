@@ -17,10 +17,7 @@ from pool_harness.statistics import count_repository_stats
 
 def test_load_source_manifest_jsonl() -> None:
     with tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False) as f:
-        f.write(
-            '{"url": "https://github.com/test/repo1", '
-            '"group": "official-libraries"}\n'
-        )
+        f.write('{"url": "https://github.com/test/repo1", "group": "official-libraries"}\n')
         f.write(
             '{"url": "https://github.com/test/repo2", '
             '"group": "real-applications", "ref": "v1.0.0"}\n'
@@ -121,7 +118,7 @@ def test_load_existing_manifests(tmp_path: Path) -> None:
     """Verify existing manifests are loaded for resumable execution."""
     manifests_dir = tmp_path / "manifests" / "repositories"
     manifests_dir.mkdir(parents=True, exist_ok=True)
-    
+
     manifest_data = {
         "internal_id": "existing_001",
         "url": "https://github.com/test/existing",
@@ -134,7 +131,7 @@ def test_load_existing_manifests(tmp_path: Path) -> None:
         "byte_count": 500,
     }
     (manifests_dir / "existing_001.json").write_text(json.dumps(manifest_data))
-    
+
     existing = load_existing_manifests(tmp_path)
     assert len(existing) == 1
     assert "https://github.com/test/existing" in existing
@@ -149,7 +146,7 @@ def test_resumable_execution_skips_existing(tmp_path: Path) -> None:
     manifest_path.write_text(
         '{"url": "https://github.com/test/skip", "group": "official-libraries"}\n'
     )
-    
+
     # Pre-populate an existing manifest
     manifests_dir = pool_dir / "manifests" / "repositories"
     manifests_dir.mkdir(parents=True, exist_ok=True)
@@ -165,10 +162,10 @@ def test_resumable_execution_skips_existing(tmp_path: Path) -> None:
         "byte_count": 100,
     }
     (manifests_dir / "skip_001.json").write_text(json.dumps(existing_data))
-    
+
     with patch("pool_harness.runner.acquire_repository") as mock_acquire:
         manifests = run_pool_acquisition(manifest_path, pool_dir)
-        
+
         # Should not call acquire_repository because it's already processed
         mock_acquire.assert_not_called()
         assert len(manifests) == 1
@@ -179,99 +176,31 @@ def test_write_pool_manifest(tmp_path: Path) -> None:
     """Verify unified pool manifest aggregates repository data correctly."""
     manifests_dir = tmp_path / "manifests" / "repositories"
     manifests_dir.mkdir(parents=True, exist_ok=True)
-    
-    repo1 = {"internal_id": "r1", "url": "https://github.com/test/r1", "group": "official-libraries", "state": "acquired", "file_count": 10, "byte_count": 1000, "token_count": 500}
-    repo2 = {"internal_id": "r2", "url": "https://github.com/test/r2", "group": "real-applications", "state": "build_failed", "file_count": 20, "byte_count": 2000, "token_count": 0}
-    
-    (manifests_dir / "r1.json").write_text(json.dumps(repo1))
-    (manifests_dir / "r2.json").write_text(json.dumps(repo2))
-    
-    pool_manifest = write_pool_manifest(tmp_path)
-    
-    assert pool_manifest["total_repositories"] == 2
-    assert pool_manifest["total_files"] == 30
-    assert pool_manifest["total_bytes"] == 3000
-    assert pool_manifest["state_distribution"]["acquired"] == 1
-    assert pool_manifest["state_distribution"]["build_failed"] == 1
-    assert pool_manifest["group_distribution"]["official-libraries"] == 1
-    assert pool_manifest["group_distribution"]["real-applications"] == 1
-    
-    assert (tmp_path / "pool-manifest.json").exists()
-    saved = json.loads((tmp_path / "pool-manifest.json").read_text())
-    assert saved["version"] == "1.0.0"
 
-
-def test_load_existing_manifests(tmp_path: Path) -> None:
-    """Verify existing manifests are loaded for resumable execution."""
-    manifests_dir = tmp_path / "manifests" / "repositories"
-    manifests_dir.mkdir(parents=True, exist_ok=True)
-    
-    manifest_data = {
-        "internal_id": "existing_001",
-        "url": "https://github.com/test/existing",
-        "org": "test",
-        "repo_name": "existing",
+    repo1 = {
+        "internal_id": "r1",
+        "url": "https://github.com/test/r1",
         "group": "official-libraries",
-        "commit_sha": "def456",
         "state": "acquired",
         "file_count": 10,
-        "byte_count": 500,
+        "byte_count": 1000,
+        "token_count": 500,
     }
-    (manifests_dir / "existing_001.json").write_text(json.dumps(manifest_data))
-    
-    existing = load_existing_manifests(tmp_path)
-    assert len(existing) == 1
-    assert "https://github.com/test/existing" in existing
-    assert existing["https://github.com/test/existing"].internal_id == "existing_001"
-
-
-def test_resumable_execution_skips_existing(tmp_path: Path) -> None:
-    """Verify run_pool_acquisition skips URLs that already have manifests."""
-    pool_dir = tmp_path / "pool"
-    manifest_path = pool_dir / "source.jsonl"
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    manifest_path.write_text(
-        '{"url": "https://github.com/test/skip", "group": "official-libraries"}\n'
-    )
-    
-    # Pre-populate an existing manifest
-    manifests_dir = pool_dir / "manifests" / "repositories"
-    manifests_dir.mkdir(parents=True, exist_ok=True)
-    existing_data = {
-        "internal_id": "skip_001",
-        "url": "https://github.com/test/skip",
-        "org": "test",
-        "repo_name": "skip",
-        "group": "official-libraries",
-        "commit_sha": "abc123",
-        "state": "acquired",
-        "file_count": 5,
-        "byte_count": 100,
+    repo2 = {
+        "internal_id": "r2",
+        "url": "https://github.com/test/r2",
+        "group": "real-applications",
+        "state": "build_failed",
+        "file_count": 20,
+        "byte_count": 2000,
+        "token_count": 0,
     }
-    (manifests_dir / "skip_001.json").write_text(json.dumps(existing_data))
-    
-    with patch("pool_harness.runner.acquire_repository") as mock_acquire:
-        manifests = run_pool_acquisition(manifest_path, pool_dir)
-        
-        # Should not call acquire_repository because it's already processed
-        mock_acquire.assert_not_called()
-        assert len(manifests) == 1
-        assert manifests[0].internal_id == "skip_001"
 
-
-def test_write_pool_manifest(tmp_path: Path) -> None:
-    """Verify unified pool manifest aggregates repository data correctly."""
-    manifests_dir = tmp_path / "manifests" / "repositories"
-    manifests_dir.mkdir(parents=True, exist_ok=True)
-    
-    repo1 = {"internal_id": "r1", "url": "https://github.com/test/r1", "group": "official-libraries", "state": "acquired", "file_count": 10, "byte_count": 1000, "token_count": 500}
-    repo2 = {"internal_id": "r2", "url": "https://github.com/test/r2", "group": "real-applications", "state": "build_failed", "file_count": 20, "byte_count": 2000, "token_count": 0}
-    
     (manifests_dir / "r1.json").write_text(json.dumps(repo1))
     (manifests_dir / "r2.json").write_text(json.dumps(repo2))
-    
+
     pool_manifest = write_pool_manifest(tmp_path)
-    
+
     assert pool_manifest["total_repositories"] == 2
     assert pool_manifest["total_files"] == 30
     assert pool_manifest["total_bytes"] == 3000
@@ -279,7 +208,7 @@ def test_write_pool_manifest(tmp_path: Path) -> None:
     assert pool_manifest["state_distribution"]["build_failed"] == 1
     assert pool_manifest["group_distribution"]["official-libraries"] == 1
     assert pool_manifest["group_distribution"]["real-applications"] == 1
-    
+
     assert (tmp_path / "pool-manifest.json").exists()
     saved = json.loads((tmp_path / "pool-manifest.json").read_text())
     assert saved["version"] == "1.0.0"
