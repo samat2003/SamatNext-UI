@@ -20,6 +20,11 @@ The harness will:
 This phase does not perform quality filtering, deduplication, dataset formatting, or training-example generation.
 
 ---
+## Model target
+
+This harness supports data preparation for Qwen3.5-2B specialization.
+
+The pre-existing SamatNext custom language models remain research baselines and are outside the implementation scope of this harness.
 
 ## 2. Core principle
 

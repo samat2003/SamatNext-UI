@@ -5,7 +5,24 @@ Read `Documentation.md` and `Objective.md` as the source of truth.
 Build the simplest reliable implementation of the repository-pool agent harness described in those documents.
 
 ## Operating rules
+## Target model and repository boundary
 
+The target model is Qwen/Qwen3.5-2B-Base.
+
+The existing custom SamatNext 429M DeltaNet and dense Transformer implementation is a legacy research baseline. Do not extend, retrain, redesign, or use it as the dataset target.
+
+Build the repository-pool harness as a separate, model-agnostic subsystem intended to prepare data for later Qwen3.5-2B continued pretraining and fine-tuning.
+
+Do not:
+
+- modify the legacy model architectures;
+- train a new tokenizer;
+- use the existing 32,000-token research tokenizer for pool statistics;
+- integrate acquisition logic into the legacy training CLI;
+- design the pool around serialized UI graphs only;
+- assume the legacy data manifest is the final Qwen dataset format.
+
+The harness should collect and verify raw frontend repositories. Dataset transformation into Qwen3.5-2B CPT or SFT records is a later phase.
 For each pass:
 
 1. Inspect the current repository, Git status, existing implementation, and tests.
