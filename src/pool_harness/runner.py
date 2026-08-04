@@ -46,8 +46,12 @@ def run_pool_acquisition(source_manifest_path: Path, pool_dir: Path) -> list[Rep
             logger.info(f"Acquiring {entry.url}")
             manifest = acquire_repository(entry, pool_dir)
 
+            if manifest.source_path is None:
+                raise RuntimeError("Acquisition completed without a source path")
+
+            source_path = Path(manifest.source_path)
             logger.info(f"Inspecting {manifest.internal_id}")
-            inspection = inspect_repository(Path(manifest.source_path))
+            inspection = inspect_repository(source_path)
 
             manifest.package_manager = inspection["package_manager"]
             manifest.workspace_type = inspection["workspace_type"]
@@ -58,7 +62,7 @@ def run_pool_acquisition(source_manifest_path: Path, pool_dir: Path) -> list[Rep
             manifest.license_files = inspection["license_files"]
             manifest.declared_license = inspection["declared_license"]
 
-            stats = count_repository_stats(Path(manifest.source_path))
+            stats = count_repository_stats(source_path)
             manifest.file_count = stats["file_count"]
             manifest.byte_count = stats["byte_count"]
 
