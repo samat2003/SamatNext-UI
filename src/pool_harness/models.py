@@ -54,6 +54,7 @@ class RepoManifest:
     license_evidence_paths: list[str] = field(default_factory=list)
     license_review_status: str = "pending"
     declared_license: str | None = None
+    package_licenses: dict[str, str] = field(default_factory=dict)
     asset_license_notes: list[str] = field(default_factory=list)
     package_manager: str | None = None
     required_node_version: str | None = None
@@ -97,6 +98,7 @@ class RepoManifest:
             "license_evidence_paths": self.license_evidence_paths,
             "license_review_status": self.license_review_status,
             "declared_license": self.declared_license,
+            "package_licenses": self.package_licenses,
             "asset_license_notes": self.asset_license_notes,
             "package_manager": self.package_manager,
             "required_node_version": self.required_node_version,

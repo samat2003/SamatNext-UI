@@ -73,6 +73,24 @@ def _read_package_json(repo_path: Path) -> dict[str, Any]:
     return data
 
 
+def _detect_package_licenses(repo_path: Path) -> dict[str, str]:
+    licenses: dict[str, str] = {}
+    for root, _, files in _iter_files(repo_path):
+        if "package.json" not in files:
+            continue
+        package_path = root / "package.json"
+        with package_path.open(encoding="utf-8") as handle:
+            data: Any = json.load(handle)
+        if not isinstance(data, dict):
+            raise ValueError(f"{package_path} must contain a JSON object")
+        license_value = data.get("license")
+        if isinstance(license_value, dict):
+            license_value = license_value.get("type")
+        if isinstance(license_value, str) and license_value:
+            licenses[str(package_path.relative_to(repo_path))] = license_value
+    return licenses
+
+
 def _detect_package_manager(repo_path: Path, pkg_data: dict[str, Any]) -> str | None:
     if (repo_path / "pnpm-lock.yaml").exists():
         return "pnpm"
@@ -194,6 +212,7 @@ def inspect_repository(repo_path: Path) -> dict[str, Any]:
         raise ValueError("package.json scripts must be a string-to-string object")
 
     runtime_versions = _detect_runtime_versions(repo_path, pkg_data)
+    package_licenses = _detect_package_licenses(repo_path)
     roles = _detect_roles(repo_path)
     asset_license_notes = sorted(
         str((root / directory).relative_to(repo_path))
@@ -226,6 +245,7 @@ def inspect_repository(repo_path: Path) -> dict[str, Any]:
         "license_files": license_files,
         "asset_license_notes": asset_license_notes,
         "declared_license": declared_license,
+        "package_licenses": package_licenses,
         "applications": roles["applications"],
         "packages": roles["packages"],
         "role_paths": roles,

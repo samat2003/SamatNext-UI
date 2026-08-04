@@ -25,6 +25,7 @@ from pool_harness.runner import (
 from pool_harness.statistics import count_repository_stats
 from pool_harness.verification import (
     CommandCategory,
+    CommandResult,
     VerificationState,
     condense_output,
     create_isolation_unavailable_record,
@@ -122,6 +123,7 @@ def test_inspector_detects_tooling_frameworks_and_repository_roles(tmp_path: Pat
         json.dumps(
             {
                 "packageManager": "pnpm@9.0.0",
+                "license": "MIT",
                 "workspaces": ["apps/*", "packages/*"],
                 "engines": {"node": ">=20", "pnpm": ">=9"},
                 "scripts": {"build": "vite build", "test": "vitest run"},
@@ -172,6 +174,7 @@ def test_inspector_detects_tooling_frameworks_and_repository_roles(tmp_path: Pat
     assert "fixtures" in inspection["role_paths"]["fixtures"]
     assert "docs" in inspection["role_paths"]["documentation"]
     assert inspection["license_files"] == ["LICENSE"]
+    assert inspection["package_licenses"] == {"package.json": "MIT"}
 
 
 def test_inspector_flags_asset_license_review_paths(tmp_path: Path) -> None:
@@ -622,10 +625,26 @@ def test_verification_summary_and_index_are_separate_from_sources(tmp_path: Path
     record = create_isolation_unavailable_record(
         plan_verification(manifest), tmp_path / "verification" / "workspace", "runtime unavailable"
     )
+    record.command_results = [
+        CommandResult(
+            category=CommandCategory.TEST,
+            argv=("npm", "run", "test"),
+            started_at="2026-01-01T00:00:00+00:00",
+            completed_at="2026-01-01T00:00:01+00:00",
+            duration_seconds=1.0,
+            exit_code=1,
+            timed_out=False,
+            stdout="out",
+            stderr="err",
+        )
+    ]
 
     summary_path = write_verification_record(tmp_path / "pool", record)
 
     assert summary_path.exists()
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    log_path = tmp_path / "pool" / summary["command_results"][0]["log_path"]
+    assert log_path.exists()
     assert (tmp_path / "pool" / "manifests" / "verification-index.jsonl").exists()
     assert not (tmp_path / "pool" / "sources").exists()
 

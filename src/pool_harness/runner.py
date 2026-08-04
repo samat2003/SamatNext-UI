@@ -106,6 +106,24 @@ def write_verification_record(pool_dir: Path, record: VerificationRecord) -> Pat
     """Persist a verification summary and rebuild its separate JSONL index."""
     if Path(record.attempt_id).name != record.attempt_id:
         raise ValueError("verification attempt_id must be a simple file name")
+    if record.command_results:
+        log_path = pool_dir / "verification" / "logs" / f"{record.attempt_id}.log"
+        log_parts: list[str] = []
+        relative_log_path = str(log_path.relative_to(pool_dir))
+        for result in record.command_results:
+            result.log_path = relative_log_path
+            log_parts.extend(
+                [
+                    f"### {result.category.value}: {' '.join(result.argv)}\n",
+                    f"exit_code={result.exit_code} timed_out={result.timed_out}\n",
+                    "--- stdout ---\n",
+                    result.stdout,
+                    "\n--- stderr ---\n",
+                    result.stderr,
+                    "\n",
+                ]
+            )
+        _write_text_atomic(log_path, "".join(log_parts))
     summary_path = pool_dir / "verification" / "summaries" / f"{record.attempt_id}.json"
     _write_json_atomic(summary_path, record.to_dict())
 
@@ -162,6 +180,7 @@ def write_pool_manifest(pool_dir: Path) -> dict[str, Any]:
     role_file_counts: dict[str, int] = {}
     role_byte_counts: dict[str, int] = {}
     group_aggregates: dict[str, dict[str, Any]] = {}
+    state_aggregates: dict[str, dict[str, Any]] = {}
 
     for data in records:
         total_files += data.get("file_count", 0)
@@ -180,6 +199,27 @@ def write_pool_manifest(pool_dir: Path) -> dict[str, Any]:
 
         state = data.get("state", "unknown")
         state_counts[state] = state_counts.get(state, 0) + 1
+        state_data = state_aggregates.setdefault(
+            state,
+            {
+                "repositories": 0,
+                "file_count": 0,
+                "byte_count": 0,
+                "token_count": 0,
+                "tokens_available": True,
+            },
+        )
+        state_data["repositories"] += 1
+        state_data["file_count"] += data.get("file_count", 0)
+        state_data["byte_count"] += data.get("byte_count", 0)
+        if (
+            isinstance(token_count, int)
+            and not isinstance(token_count, bool)
+            and token_status == "counted"
+        ):
+            state_data["token_count"] += token_count
+        else:
+            state_data["tokens_available"] = False
         group = data.get("group", "unknown")
         group_counts[group] = group_counts.get(group, 0) + 1
         group_data = group_aggregates.setdefault(
@@ -212,6 +252,9 @@ def write_pool_manifest(pool_dir: Path) -> dict[str, Any]:
     for group_data in group_aggregates.values():
         if not group_data.pop("tokens_available"):
             group_data["token_count"] = None
+    for state_data in state_aggregates.values():
+        if not state_data.pop("tokens_available"):
+            state_data["token_count"] = None
 
     pool_manifest = {
         "version": "1.0.0",
@@ -224,6 +267,7 @@ def write_pool_manifest(pool_dir: Path) -> dict[str, Any]:
         "state_distribution": state_counts,
         "group_distribution": group_counts,
         "group_aggregates": group_aggregates,
+        "state_aggregates": state_aggregates,
         "role_file_counts": role_file_counts,
         "role_byte_counts": role_byte_counts,
         "repositories": records,
@@ -303,6 +347,7 @@ def run_pool_acquisition(source_manifest_path: Path, pool_dir: Path) -> list[Rep
                 else "review_required"
             )
             manifest.declared_license = inspection["declared_license"]
+            manifest.package_licenses = inspection.get("package_licenses", {})
             manifest.applications = inspection.get("applications", [])
             manifest.packages = inspection.get("packages", [])
             manifest.role_paths = inspection.get("role_paths", {})
