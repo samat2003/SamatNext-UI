@@ -48,6 +48,7 @@ class RepoManifest:
     group: str
     commit_sha: str
     ref_used: str | None = None
+    submodules: list[str] = field(default_factory=list)
     acquired_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     license_files: list[str] = field(default_factory=list)
     license_evidence_paths: list[str] = field(default_factory=list)
@@ -90,6 +91,7 @@ class RepoManifest:
             "group": self.group,
             "commit_sha": self.commit_sha,
             "ref_used": self.ref_used,
+            "submodules": self.submodules,
             "acquired_at": self.acquired_at,
             "license_files": self.license_files,
             "license_evidence_paths": self.license_evidence_paths,

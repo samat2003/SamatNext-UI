@@ -269,6 +269,9 @@ def run_pool_acquisition(source_manifest_path: Path, pool_dir: Path) -> list[Rep
     processed_urls: set[str] = set(existing.keys())
 
     for entry in entries:
+        if not entry.enabled:
+            logger.info("Skipping disabled source %s", entry.stable_id or entry.url)
+            continue
         if entry.url in processed_urls:
             logger.info("Skipping already processed %s", entry.url)
             continue
@@ -293,6 +296,7 @@ def run_pool_acquisition(source_manifest_path: Path, pool_dir: Path) -> list[Rep
             manifest.required_node_version = inspection["engines"].get("node")
             manifest.runtime_versions = inspection.get("runtime_versions", inspection["engines"])
             manifest.license_files = inspection["license_files"]
+            manifest.asset_license_notes = inspection.get("asset_license_notes", [])
             manifest.license_review_status = (
                 "pending"
                 if manifest.license_files and inspection["declared_license"]

@@ -87,6 +87,7 @@ def acquire_repository(entry: SourceEntry, pool_dir: Path) -> RepoManifest:
 
         commit_sha = _resolve_commit(staging_dir, entry.ref)
         _run_git(staging_dir, "checkout", "--detach", commit_sha)
+        submodule_status = _run_git(staging_dir, "submodule", "status", "--recursive")
         _run_git(staging_dir, "remote", "remove", "origin")
 
         staging_dir.replace(repo_dir)
@@ -106,6 +107,7 @@ def acquire_repository(entry: SourceEntry, pool_dir: Path) -> RepoManifest:
             group=entry.group,
             commit_sha=commit_sha,
             ref_used=entry.ref,
+            submodules=[line for line in submodule_status.stdout.splitlines() if line.strip()],
             source_path=str(repo_dir),
             snapshot_immutable=True,
         )

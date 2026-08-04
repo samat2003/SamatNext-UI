@@ -88,6 +88,7 @@ def test_acquisition_pins_ref_and_creates_immutable_snapshot(tmp_path: Path) -> 
     snapshot = Path(manifest.source_path or "")
     assert manifest.commit_sha == expected_sha
     assert manifest.ref_used == "release"
+    assert manifest.submodules == []
     assert manifest.snapshot_immutable is True
     assert _run_git(snapshot, "rev-parse", "--abbrev-ref", "HEAD") == "HEAD"
     assert _run_git(snapshot, "remote") == ""
@@ -170,6 +171,14 @@ def test_inspector_detects_tooling_frameworks_and_repository_roles(tmp_path: Pat
     assert "fixtures" in inspection["role_paths"]["fixtures"]
     assert "docs" in inspection["role_paths"]["documentation"]
     assert inspection["license_files"] == ["LICENSE"]
+
+
+def test_inspector_flags_asset_license_review_paths(tmp_path: Path) -> None:
+    (tmp_path / "assets" / "icons").mkdir(parents=True)
+
+    inspection = inspect_repository(tmp_path)
+
+    assert inspection["asset_license_notes"] == ["assets", "assets/icons"]
 
 
 def test_verification_planning_uses_only_declared_commands() -> None:
@@ -520,6 +529,21 @@ def test_duplicate_source_urls_are_processed_once(tmp_path: Path) -> None:
 
     mock_acquire.assert_called_once()
     assert len(manifests) == 1
+
+
+def test_disabled_source_is_not_acquired(tmp_path: Path) -> None:
+    manifest_path = tmp_path / "sources.jsonl"
+    manifest_path.write_text(
+        '{"source_id": "disabled", "url": "https://github.com/test/disabled", '
+        '"group": "official-libraries", "enabled": false}\n',
+        encoding="utf-8",
+    )
+
+    with patch("pool_harness.runner.acquire_repository") as mock_acquire:
+        manifests = run_pool_acquisition(manifest_path, tmp_path / "pool")
+
+    mock_acquire.assert_not_called()
+    assert manifests == []
 
 
 def test_license_evidence_is_copied_outside_snapshot(tmp_path: Path) -> None:

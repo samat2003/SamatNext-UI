@@ -163,7 +163,8 @@ def inspect_repository(repo_path: Path) -> dict[str, Any]:
     component_systems: list[str] = []
     dependency_prefixes = {
         "radix": ("@radix-ui/",),
-        "mui": ("@mui/", "@base-ui-components/"),
+        "mui": ("@mui/",),
+        "base-ui": ("@base-ui-components/",),
         "chakra": ("@chakra-ui/",),
         "mantine": ("@mantine/",),
         "ark": ("@ark-ui/",),
@@ -172,6 +173,7 @@ def inspect_repository(repo_path: Path) -> dict[str, Any]:
         "carbon": ("@carbon/",),
         "fluent": ("@fluentui/",),
         "heroui": ("@heroui/",),
+        "shadcn": ("shadcn",),
     }
     for component, prefixes in dependency_prefixes.items():
         if any(
@@ -193,6 +195,13 @@ def inspect_repository(repo_path: Path) -> dict[str, Any]:
 
     runtime_versions = _detect_runtime_versions(repo_path, pkg_data)
     roles = _detect_roles(repo_path)
+    asset_license_notes = sorted(
+        str((root / directory).relative_to(repo_path))
+        for root, directories, _ in _iter_files(repo_path)
+        for directory in directories
+        if directory.lower()
+        in {"assets", "branding", "fonts", "icons", "images", "illustrations", "logos"}
+    )
     license_files = sorted(
         str(path.relative_to(repo_path))
         for root, _, files in _iter_files(repo_path)
@@ -215,6 +224,7 @@ def inspect_repository(repo_path: Path) -> dict[str, Any]:
         "engines": runtime_versions,
         "runtime_versions": runtime_versions,
         "license_files": license_files,
+        "asset_license_notes": asset_license_notes,
         "declared_license": declared_license,
         "applications": roles["applications"],
         "packages": roles["packages"],
