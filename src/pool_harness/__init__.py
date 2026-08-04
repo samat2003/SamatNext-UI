@@ -3,7 +3,7 @@ from __future__ import annotations
 from .catalog import load_source_catalog, validate_source_catalog
 from .models import RepoManifest, RepoState, SourceEntry
 from .runner import load_source_manifest, run_pool_acquisition
-from .statistics import count_repository_stats
+from .statistics import Tokenizer, count_repository_stats
 from .verification import (
     CommandCategory,
     CommandResult,
@@ -26,6 +26,7 @@ __all__ = [
     "RepoState",
     "SourceEntry",
     "count_repository_stats",
+    "Tokenizer",
     "CommandCategory",
     "CommandResult",
     "IsolationRequirements",

@@ -45,6 +45,7 @@ def write_pool_manifest(pool_dir: Path) -> dict[str, Any]:
     total_files = 0
     total_bytes = 0
     total_tokens = 0
+    token_counts_available = True
     state_counts: dict[str, int] = {}
     group_counts: dict[str, int] = {}
 
@@ -54,7 +55,16 @@ def write_pool_manifest(pool_dir: Path) -> dict[str, Any]:
         repos.append(data)
         total_files += data.get("file_count", 0)
         total_bytes += data.get("byte_count", 0)
-        total_tokens += data.get("token_count", 0)
+        token_count = data.get("token_count")
+        token_status = data.get("token_count_status", "counted")
+        if (
+            isinstance(token_count, int)
+            and not isinstance(token_count, bool)
+            and token_status == "counted"
+        ):
+            total_tokens += token_count
+        else:
+            token_counts_available = False
 
         state = data.get("state", "unknown")
         state_counts[state] = state_counts.get(state, 0) + 1
@@ -68,7 +78,8 @@ def write_pool_manifest(pool_dir: Path) -> dict[str, Any]:
         "total_repositories": len(repos),
         "total_files": total_files,
         "total_bytes": total_bytes,
-        "total_tokens": total_tokens,
+        "total_tokens": total_tokens if token_counts_available else None,
+        "token_count_status": "counted" if token_counts_available else "unavailable",
         "state_distribution": state_counts,
         "group_distribution": group_counts,
         "repositories": repos,
@@ -147,6 +158,14 @@ def run_pool_acquisition(source_manifest_path: Path, pool_dir: Path) -> list[Rep
             stats = count_repository_stats(source_path)
             manifest.file_count = stats["file_count"]
             manifest.byte_count = stats["byte_count"]
+            manifest.file_type_counts = stats.get("file_type_counts", {})
+            manifest.role_file_counts = stats.get("role_file_counts", {})
+            manifest.role_byte_counts = stats.get("role_byte_counts", {})
+            manifest.token_count = stats.get("token_count")
+            manifest.token_count_status = stats.get("token_count_status", "unavailable")
+            manifest.tokenizer_identifier = stats.get("tokenizer_identifier")
+            manifest.tokenizer_revision = stats.get("tokenizer_revision")
+            manifest.token_counts_by_role = stats.get("token_counts_by_role")
 
             manifest_path = manifests_dir / f"{manifest.internal_id}.json"
             with open(manifest_path, "w", encoding="utf-8") as f:

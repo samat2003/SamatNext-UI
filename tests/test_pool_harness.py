@@ -478,3 +478,25 @@ def test_count_repository_stats(tmp_path: Path) -> None:
     assert stats["byte_count"] == len("export const x = 1;") + len("# Test Repo")
     assert stats["file_type_counts"][".ts"] == 1
     assert stats["file_type_counts"][".md"] == 1
+    assert stats["role_file_counts"]["source"] == 1
+    assert stats["role_file_counts"]["documentation"] == 1
+    assert stats["token_count"] is None
+    assert stats["token_count_status"] == "unavailable"
+
+
+class _CountingTokenizer:
+    identifier = "fixture-tokenizer"
+    revision = "test-revision"
+
+    def encode(self, text: str) -> list[int]:
+        return list(range(len(text.split())))
+
+
+def test_count_repository_stats_records_optional_tokenizer_and_zero(tmp_path: Path) -> None:
+    stats = count_repository_stats(tmp_path, tokenizer=_CountingTokenizer())
+
+    assert stats["token_count"] == 0
+    assert stats["token_count_status"] == "counted"
+    assert stats["tokenizer_identifier"] == "fixture-tokenizer"
+    assert stats["tokenizer_revision"] == "test-revision"
+    assert sum(stats["token_counts_by_role"].values()) == 0

@@ -63,9 +63,16 @@ class RepoManifest:
     role_paths: dict[str, list[str]] = field(default_factory=dict)
     available_commands: dict[str, str] = field(default_factory=dict)
     state: RepoState = RepoState.ACQUIRED
-    token_count: int = 0
+    token_count: int | None = None
+    token_count_status: str = "unavailable"
+    tokenizer_identifier: str | None = None
+    tokenizer_revision: str | None = None
+    token_counts_by_role: dict[str, int] | None = None
     file_count: int = 0
     byte_count: int = 0
+    file_type_counts: dict[str, int] = field(default_factory=dict)
+    role_file_counts: dict[str, int] = field(default_factory=dict)
+    role_byte_counts: dict[str, int] = field(default_factory=dict)
     error_summary: str | None = None
     log_path: str | None = None
     repair_patch_path: str | None = None
@@ -97,8 +104,15 @@ class RepoManifest:
             "available_commands": self.available_commands,
             "state": self.state.value,
             "token_count": self.token_count,
+            "token_count_status": self.token_count_status,
+            "tokenizer_identifier": self.tokenizer_identifier,
+            "tokenizer_revision": self.tokenizer_revision,
+            "token_counts_by_role": self.token_counts_by_role,
             "file_count": self.file_count,
             "byte_count": self.byte_count,
+            "file_type_counts": self.file_type_counts,
+            "role_file_counts": self.role_file_counts,
+            "role_byte_counts": self.role_byte_counts,
             "error_summary": self.error_summary,
             "log_path": self.log_path,
             "repair_patch_path": self.repair_patch_path,
