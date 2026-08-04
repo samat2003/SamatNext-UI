@@ -4,9 +4,9 @@ import json
 import logging
 from pathlib import Path
 
-from .models import SourceEntry, RepoManifest, RepoState
 from .acquisition import acquire_repository
 from .inspector import inspect_repository
+from .models import RepoManifest, RepoState, SourceEntry
 from .statistics import count_repository_stats
 
 logger = logging.getLogger(__name__)
@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 def load_source_manifest(path: Path) -> list[SourceEntry]:
     """Load JSONL or JSON source manifest."""
     entries: list[SourceEntry] = []
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         if path.suffix == ".jsonl":
             for line in f:
                 line = line.strip()

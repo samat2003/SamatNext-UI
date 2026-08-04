@@ -12,8 +12,14 @@ from pool_harness.statistics import count_repository_stats
 
 def test_load_source_manifest_jsonl() -> None:
     with tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False) as f:
-        f.write('{"url": "https://github.com/test/repo1", "group": "official-libraries"}\n')
-        f.write('{"url": "https://github.com/test/repo2", "group": "real-applications", "ref": "v1.0.0"}\n')
+        f.write(
+            '{"url": "https://github.com/test/repo1", '
+            '"group": "official-libraries"}\n'
+        )
+        f.write(
+            '{"url": "https://github.com/test/repo2", '
+            '"group": "real-applications", "ref": "v1.0.0"}\n'
+        )
         path = Path(f.name)
 
     entries = load_source_manifest(path)
@@ -28,12 +34,15 @@ def test_acquisition_and_inspection_flow() -> None:
         pool_dir = Path(tmpdir) / "pool"
         manifest_path = pool_dir / "source.jsonl"
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
-        manifest_path.write_text('{"url": "https://github.com/test/smoke", "group": "official-libraries"}\n')
+        manifest_path.write_text(
+            '{"url": "https://github.com/test/smoke", "group": "official-libraries"}\n'
+        )
 
-        with patch("pool_harness.runner.acquire_repository") as mock_acquire, \
-             patch("pool_harness.runner.inspect_repository") as mock_inspect, \
-             patch("pool_harness.runner.count_repository_stats") as mock_stats:
-
+        with (
+            patch("pool_harness.runner.acquire_repository") as mock_acquire,
+            patch("pool_harness.runner.inspect_repository") as mock_inspect,
+            patch("pool_harness.runner.count_repository_stats") as mock_stats,
+        ):
             mock_stats.return_value = {
                 "file_count": 42,
                 "byte_count": 10240,
@@ -71,7 +80,9 @@ def test_acquisition_and_inspection_flow() -> None:
             assert m.file_count == 42
             assert m.byte_count == 10240
 
-            saved = json.loads((pool_dir / "manifests" / "repositories" / "test_001.json").read_text())
+            saved = json.loads(
+                (pool_dir / "manifests" / "repositories" / "test_001.json").read_text()
+            )
             assert saved["state"] == "acquired"
             assert saved["declared_license"] == "MIT"
 
@@ -81,9 +92,13 @@ def test_failed_acquisition_records_error_state() -> None:
         pool_dir = Path(tmpdir) / "pool"
         manifest_path = pool_dir / "source.jsonl"
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
-        manifest_path.write_text('{"url": "https://github.com/test/broken", "group": "real-applications"}\n')
+        manifest_path.write_text(
+            '{"url": "https://github.com/test/broken", "group": "real-applications"}\n'
+        )
 
-        with patch("pool_harness.runner.acquire_repository", side_effect=RuntimeError("Network timeout")):
+        with patch(
+            "pool_harness.runner.acquire_repository", side_effect=RuntimeError("Network timeout")
+        ):
             manifests = run_pool_acquisition(manifest_path, pool_dir)
 
             assert len(manifests) == 1
@@ -91,7 +106,9 @@ def test_failed_acquisition_records_error_state() -> None:
             assert m.state == RepoState.UNSUPPORTED
             assert "Network timeout" in m.error_summary
 
-            saved = json.loads((pool_dir / "manifests" / "repositories" / f"{m.internal_id}.json").read_text())
+            saved = json.loads(
+                (pool_dir / "manifests" / "repositories" / f"{m.internal_id}.json").read_text()
+            )
             assert saved["state"] == "unsupported"
 
 

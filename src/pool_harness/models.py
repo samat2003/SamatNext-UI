@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, Optional
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
 
 
-class RepoState(str, Enum):
+class RepoState(StrEnum):
     ACQUIRED = "acquired"
     VERIFIED = "verified"
     PARTIALLY_VERIFIED = "partially_verified"
@@ -19,8 +19,8 @@ class RepoState(str, Enum):
 class SourceEntry:
     url: str
     group: str  # "official-libraries", "official-examples", "real-applications"
-    ref: Optional[str] = None  # branch, tag, or commit
-    internal_id: Optional[str] = None
+    ref: str | None = None  # branch, tag, or commit
+    internal_id: str | None = None
 
 
 @dataclass
@@ -31,14 +31,14 @@ class RepoManifest:
     repo_name: str
     group: str
     commit_sha: str
-    ref_used: Optional[str] = None
-    acquired_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    ref_used: str | None = None
+    acquired_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     license_files: list[str] = field(default_factory=list)
-    declared_license: Optional[str] = None
+    declared_license: str | None = None
     asset_license_notes: list[str] = field(default_factory=list)
-    package_manager: Optional[str] = None
-    required_node_version: Optional[str] = None
-    workspace_type: Optional[str] = None
+    package_manager: str | None = None
+    required_node_version: str | None = None
+    workspace_type: str | None = None
     detected_frameworks: list[str] = field(default_factory=list)
     detected_component_systems: list[str] = field(default_factory=list)
     applications: list[str] = field(default_factory=list)
@@ -48,10 +48,10 @@ class RepoManifest:
     token_count: int = 0
     file_count: int = 0
     byte_count: int = 0
-    error_summary: Optional[str] = None
-    log_path: Optional[str] = None
-    repair_patch_path: Optional[str] = None
-    source_path: Optional[str] = None
+    error_summary: str | None = None
+    log_path: str | None = None
+    repair_patch_path: str | None = None
+    source_path: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {

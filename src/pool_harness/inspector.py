@@ -10,7 +10,7 @@ def inspect_repository(repo_path: Path) -> dict[str, Any]:
     pkg_json = repo_path / "package.json"
     pkg_data: dict[str, Any] = {}
     if pkg_json.exists():
-        with open(pkg_json, "r", encoding="utf-8") as f:
+        with open(pkg_json, encoding="utf-8") as f:
             pkg_data = json.load(f)
 
     package_manager: str | None = None

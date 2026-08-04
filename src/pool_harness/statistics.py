@@ -5,15 +5,27 @@ from pathlib import Path
 from typing import Any
 
 # Directories to skip during counting to avoid dependencies and build artifacts
-SKIP_DIRS = frozenset({
-    "node_modules", ".git", ".next", "dist", "build", ".cache", ".turbo",
-    "__pycache__", ".pytest_cache", ".nyc_output", "coverage", ".yarn",
-})
+SKIP_DIRS = frozenset(
+    {
+        "node_modules",
+        ".git",
+        ".next",
+        "dist",
+        "build",
+        ".cache",
+        ".turbo",
+        "__pycache__",
+        ".pytest_cache",
+        ".nyc_output",
+        "coverage",
+        ".yarn",
+    }
+)
 
 
 def count_repository_stats(repo_path: Path) -> dict[str, Any]:
     """Count files, bytes, and classify by extension for a repository snapshot.
-    
+
     Token counting is deferred until the target Qwen tokenizer is available.
     """
     file_count = 0

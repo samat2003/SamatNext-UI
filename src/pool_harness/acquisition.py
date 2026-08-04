@@ -4,12 +4,14 @@ import hashlib
 import subprocess
 from pathlib import Path
 
-from .models import SourceEntry, RepoManifest
+from .models import RepoManifest, SourceEntry
 
 
 def acquire_repository(entry: SourceEntry, pool_dir: Path) -> RepoManifest:
     """Clone repository, pin commit, and return initial manifest."""
-    internal_id = entry.internal_id or f"{entry.group}_{hashlib.sha256(entry.url.encode()).hexdigest()[:8]}"
+    internal_id = (
+        entry.internal_id or f"{entry.group}_{hashlib.sha256(entry.url.encode()).hexdigest()[:8]}"
+    )
 
     group_dir = pool_dir / "sources" / entry.group
     group_dir.mkdir(parents=True, exist_ok=True)
