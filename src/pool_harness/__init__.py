@@ -4,6 +4,18 @@ from .catalog import load_source_catalog, validate_source_catalog
 from .models import RepoManifest, RepoState, SourceEntry
 from .runner import load_source_manifest, run_pool_acquisition
 from .statistics import count_repository_stats
+from .verification import (
+    CommandCategory,
+    CommandResult,
+    IsolationRequirements,
+    PlannedCommand,
+    VerificationPlan,
+    VerificationRecord,
+    VerificationState,
+    condense_output,
+    create_isolation_unavailable_record,
+    plan_verification,
+)
 
 __all__ = [
     "load_source_manifest",
@@ -14,4 +26,14 @@ __all__ = [
     "RepoState",
     "SourceEntry",
     "count_repository_stats",
+    "CommandCategory",
+    "CommandResult",
+    "IsolationRequirements",
+    "PlannedCommand",
+    "VerificationPlan",
+    "VerificationRecord",
+    "VerificationState",
+    "condense_output",
+    "create_isolation_unavailable_record",
+    "plan_verification",
 ]

@@ -20,6 +20,13 @@ from pool_harness.runner import (
     write_pool_manifest,
 )
 from pool_harness.statistics import count_repository_stats
+from pool_harness.verification import (
+    CommandCategory,
+    VerificationState,
+    condense_output,
+    create_isolation_unavailable_record,
+    plan_verification,
+)
 
 CATALOG_PATH = Path(__file__).parents[1] / "configs" / "frontend_source_catalog.json"
 
@@ -160,6 +167,67 @@ def test_inspector_detects_tooling_frameworks_and_repository_roles(tmp_path: Pat
     assert "fixtures" in inspection["role_paths"]["fixtures"]
     assert "docs" in inspection["role_paths"]["documentation"]
     assert inspection["license_files"] == ["LICENSE"]
+
+
+def test_verification_planning_uses_only_declared_commands() -> None:
+    manifest = RepoManifest(
+        internal_id="fixture",
+        url="https://github.com/test/fixture",
+        org="test",
+        repo_name="fixture",
+        group="official-libraries",
+        commit_sha="a" * 40,
+        package_manager="pnpm",
+        available_commands={
+            "lint": "eslint .",
+            "typecheck": "tsc --noEmit",
+            "test": "vitest run",
+            "build": "vite build",
+            "storybook": "storybook dev",
+            "deploy": "release-it",
+        },
+    )
+
+    plan = plan_verification(manifest)
+
+    assert [command.category for command in plan.commands] == [
+        CommandCategory.INSTALL,
+        CommandCategory.TYPECHECK,
+        CommandCategory.LINT,
+        CommandCategory.TEST,
+        CommandCategory.BUILD,
+        CommandCategory.STORYBOOK,
+    ]
+    assert plan.commands[0].argv == ("pnpm", "install", "--frozen-lockfile")
+    assert all("deploy" not in command.argv for command in plan.commands)
+    assert plan.isolation_requirements.no_ssh_keys is True
+    assert plan.isolation_requirements.no_docker_socket is True
+
+
+def test_isolation_unavailable_is_structured_without_execution(tmp_path: Path) -> None:
+    manifest = RepoManifest(
+        internal_id="unsupported-fixture",
+        url="https://github.com/test/fixture",
+        org="test",
+        repo_name="fixture",
+        group="real-applications",
+        commit_sha="b" * 40,
+        package_manager="npm",
+        available_commands={"test": "vitest run"},
+    )
+    plan = plan_verification(manifest)
+
+    record = create_isolation_unavailable_record(
+        plan,
+        tmp_path / "verification" / "attempt",
+        "no approved container runtime is available",
+    )
+
+    assert record.overall_state == VerificationState.UNSUPPORTED
+    assert record.command_results == []
+    assert record.error_summary == "no approved container runtime is available"
+    assert record.to_dict()["planned_commands"][0]["category"] == "install"
+    assert condense_output("x" * 5000).startswith("...[truncated]...")
 
 
 def test_official_source_catalog_is_complete_and_unresolved() -> None:
