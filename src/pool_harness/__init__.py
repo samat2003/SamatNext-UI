@@ -15,6 +15,7 @@ from .verification import (
     condense_output,
     create_isolation_unavailable_record,
     plan_verification,
+    run_isolated_verification,
 )
 
 __all__ = [
@@ -37,4 +38,5 @@ __all__ = [
     "condense_output",
     "create_isolation_unavailable_record",
     "plan_verification",
+    "run_isolated_verification",
 ]
