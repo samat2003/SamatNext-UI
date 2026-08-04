@@ -29,6 +29,7 @@ from pool_harness.verification import (
     condense_output,
     create_isolation_unavailable_record,
     plan_verification,
+    run_isolated_verification,
 )
 
 CATALOG_PATH = Path(__file__).parents[1] / "configs" / "frontend_source_catalog.json"
@@ -240,6 +241,46 @@ def test_isolation_unavailable_is_structured_without_execution(tmp_path: Path) -
     assert record.error_summary == "no approved container runtime is available"
     assert record.to_dict()["planned_commands"][0]["category"] == "install"
     assert condense_output("x" * 5000).startswith("...[truncated]...")
+
+
+def test_isolated_executor_enforces_container_boundaries(tmp_path: Path) -> None:
+    snapshot = tmp_path / "snapshot"
+    snapshot.mkdir()
+    (snapshot / "package.json").write_text("{}", encoding="utf-8")
+    manifest = RepoManifest(
+        internal_id="container-fixture",
+        url="https://github.com/test/fixture",
+        org="test",
+        repo_name="fixture",
+        group="official-libraries",
+        commit_sha="1" * 40,
+        package_manager="npm",
+        available_commands={"test": "node test.js"},
+        source_path=str(snapshot),
+        snapshot_immutable=True,
+    )
+    plan = plan_verification(manifest)
+    completed = subprocess.CompletedProcess([], 0, stdout="ok\n", stderr="")
+
+    with (
+        patch("pool_harness.verification.shutil.which", return_value="/usr/bin/docker"),
+        patch("pool_harness.verification.subprocess.run", return_value=completed) as mock_run,
+    ):
+        record = run_isolated_verification(
+            manifest,
+            plan,
+            runtime="docker",
+            image="node:22-bookworm-slim",
+            workspace_path=tmp_path / "workspace",
+        )
+
+    assert record.overall_state == VerificationState.VERIFIED
+    assert record.command_results[0].exit_code == 0
+    command = mock_run.call_args_list[1].args[0]
+    assert "--read-only" in command
+    assert command[command.index("--network") + 1] == "none"
+    assert command[command.index("--cap-drop") + 1] == "ALL"
+    assert "--mount" in command
 
 
 def test_official_source_catalog_is_complete_and_unresolved() -> None:

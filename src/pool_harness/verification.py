@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+import os
+import shutil
+import subprocess
+import tempfile
+import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -42,7 +47,7 @@ class IsolationRequirements:
     memory_limit_mb: int = 4096
     process_limit: int = 128
     timeout_seconds: int = 1800
-    network_policy: str = "controlled"
+    network_policy: str = "none"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -249,6 +254,201 @@ def create_isolation_unavailable_record(
         overall_state=VerificationState.UNSUPPORTED,
         isolation_requirements=plan.isolation_requirements,
         error_summary=reason,
+    )
+
+
+def _make_workspace_writable(workspace_path: Path) -> None:
+    for root, dirs, files in os.walk(workspace_path, followlinks=False):
+        for name in files + dirs:
+            path = Path(root) / name
+            if not path.is_symlink():
+                path.chmod(path.stat().st_mode | 0o600)
+    workspace_path.chmod(workspace_path.stat().st_mode | 0o700)
+
+
+def _container_runtime(preferred: str | None) -> str | None:
+    candidates = (preferred,) if preferred else ("docker", "podman")
+    for candidate in candidates:
+        if candidate and shutil.which(candidate):
+            return candidate
+    return None
+
+
+def _container_args(
+    runtime: str,
+    image: str,
+    manifest: RepoManifest,
+    workspace_path: Path,
+    requirements: IsolationRequirements,
+) -> list[str]:
+    if manifest.source_path is None:
+        raise ValueError("repository manifest has no source snapshot")
+    arguments = [
+        runtime,
+        "run",
+        "--rm",
+        "--init",
+        "--network",
+        "none",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--security-opt",
+        "no-new-privileges",
+        "--cpus",
+        str(requirements.cpu_limit),
+        "--memory",
+        f"{requirements.memory_limit_mb}m",
+        "--pids-limit",
+        str(requirements.process_limit),
+        "--tmpfs",
+        "/tmp:rw,nosuid,nodev",
+        "--mount",
+        f"type=bind,src={Path(manifest.source_path).resolve()},dst=/source,readonly",
+        "--mount",
+        f"type=bind,src={workspace_path.resolve()},dst=/workspace",
+        "--workdir",
+        "/workspace",
+        "--env",
+        "HOME=/tmp/home",
+        image,
+    ]
+    if hasattr(os, "getuid"):
+        arguments[2:2] = ["--user", f"{os.getuid()}:{os.getgid()}"]
+    return arguments
+
+
+def _output_text(value: str | bytes | None) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+    return value
+
+
+def run_isolated_verification(
+    manifest: RepoManifest,
+    plan: VerificationPlan,
+    *,
+    image: str = "node:22-bookworm-slim",
+    runtime: str | None = None,
+    workspace_path: Path | None = None,
+) -> VerificationRecord:
+    """Execute planned commands in a constrained container, never on the host."""
+    requested_workspace = workspace_path or Path(
+        tempfile.mkdtemp(prefix=f"pool-{manifest.internal_id}-")
+    )
+    if not manifest.snapshot_immutable or manifest.source_path is None:
+        return create_isolation_unavailable_record(
+            plan, requested_workspace, "source snapshot is missing or not marked immutable"
+        )
+    if not plan.commands:
+        return create_isolation_unavailable_record(
+            plan, requested_workspace, "no supported commands were planned"
+        )
+
+    runtime_name = _container_runtime(runtime)
+    if runtime_name is None:
+        return create_isolation_unavailable_record(
+            plan, requested_workspace, "no container runtime is available"
+        )
+
+    image_result = subprocess.run(
+        [runtime_name, "image", "inspect", image],
+        capture_output=True,
+        text=True,
+        check=False,
+        env={"PATH": os.environ.get("PATH", os.defpath)},
+    )
+    if image_result.returncode != 0:
+        return create_isolation_unavailable_record(
+            plan, requested_workspace, f"container image is not available locally: {image}"
+        )
+
+    source_path = Path(manifest.source_path).resolve()
+    if not source_path.is_dir():
+        return create_isolation_unavailable_record(
+            plan, requested_workspace, "source snapshot path is not a directory"
+        )
+    requested_workspace.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source_path, requested_workspace, dirs_exist_ok=True)
+    _make_workspace_writable(requested_workspace)
+    attempt_id = _new_attempt_id(plan.repository_id)
+    started_at = _timestamp()
+    command_results: list[CommandResult] = []
+    requirements = plan.isolation_requirements
+
+    for command in plan.commands:
+        command_started = _timestamp()
+        monotonic_started = time.monotonic()
+        command_args = _container_args(
+            runtime_name, image, manifest, requested_workspace, requirements
+        ) + list(command.argv)
+        try:
+            result = subprocess.run(
+                command_args,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=requirements.timeout_seconds,
+                env={"PATH": os.environ.get("PATH", os.defpath)},
+            )
+            stdout = condense_output(_output_text(result.stdout))
+            stderr = condense_output(_output_text(result.stderr))
+            timed_out = False
+            exit_code = result.returncode
+            state = VerificationState.VERIFIED if exit_code == 0 else VerificationState.FAILED
+            error_summary = None if exit_code == 0 else f"command exited with status {exit_code}"
+        except subprocess.TimeoutExpired as exc:
+            stdout = condense_output(_output_text(exc.stdout))
+            stderr = condense_output(_output_text(exc.stderr))
+            timed_out = True
+            exit_code = None
+            state = VerificationState.TIMED_OUT
+            error_summary = "command timed out"
+        except OSError as exc:
+            stdout = ""
+            stderr = ""
+            timed_out = False
+            exit_code = None
+            state = VerificationState.FAILED
+            error_summary = str(exc)
+
+        command_results.append(
+            CommandResult(
+                category=command.category,
+                argv=command.argv,
+                started_at=command_started,
+                completed_at=_timestamp(),
+                duration_seconds=time.monotonic() - monotonic_started,
+                exit_code=exit_code,
+                timed_out=timed_out,
+                stdout=stdout,
+                stderr=stderr,
+                state=state,
+                error_summary=error_summary,
+            )
+        )
+        if state != VerificationState.VERIFIED:
+            break
+
+    overall_state = VerificationState.VERIFIED
+    overall_error_summary: str | None = None
+    if command_results and command_results[-1].state != VerificationState.VERIFIED:
+        overall_state = command_results[-1].state
+        overall_error_summary = command_results[-1].error_summary
+    return VerificationRecord(
+        repository_id=plan.repository_id,
+        attempt_id=attempt_id,
+        started_at=started_at,
+        completed_at=_timestamp(),
+        workspace_path=str(requested_workspace),
+        package_manager=plan.package_manager,
+        planned_commands=plan.commands,
+        command_results=command_results,
+        overall_state=overall_state,
+        isolation_requirements=requirements,
+        error_summary=overall_error_summary,
     )
 
 

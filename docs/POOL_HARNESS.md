@@ -48,12 +48,21 @@ pool-harness plan-verification /tmp/frontend-pool/manifests/repositories/source.
 
 ## Verification safety
 
-Repository commands are never run directly by this harness. The planner selects the
-detected package manager and only declared package scripts. A future executor must
-provide a disposable writable workspace, read-only source access, controlled network,
-CPU/memory/process/time limits, and no SSH keys, provider tokens, model credentials, or
-Docker socket. Until an approved container or VM backend is available, record an
-explicit unsupported result:
+Repository commands are never run directly on the host. The planner selects the
+detected package manager and only declared package scripts. The container executor
+provides a disposable writable workspace, read-only source access, disabled network,
+CPU/memory/process/time limits, dropped capabilities, and no SSH keys, provider tokens,
+model credentials, or Docker socket inside the container. It uses a pre-existing local
+image and never pulls an image automatically:
+
+```bash
+pool-harness run-verification \
+  /tmp/frontend-pool/manifests/repositories/source.json \
+  --pool-dir /tmp/frontend-pool \
+  --runtime docker
+```
+
+If the runtime or image is unavailable, record an explicit unsupported result:
 
 ```bash
 pool-harness record-isolation-unavailable \

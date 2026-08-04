@@ -10,7 +10,11 @@ from typing import Any
 from .catalog import load_source_catalog
 from .models import RepoManifest, RepoState
 from .runner import run_pool_acquisition, write_pool_manifest, write_verification_record
-from .verification import create_isolation_unavailable_record, plan_verification
+from .verification import (
+    create_isolation_unavailable_record,
+    plan_verification,
+    run_isolated_verification,
+)
 
 
 def _repository_manifest(path: Path) -> RepoManifest:
@@ -48,6 +52,15 @@ def _parser() -> argparse.ArgumentParser:
     unavailable.add_argument("--pool-dir", type=Path, required=True)
     unavailable.add_argument("--workspace", type=Path, required=True)
     unavailable.add_argument("--reason", required=True)
+
+    run = commands.add_parser(
+        "run-verification", help="run planned commands in an isolated container"
+    )
+    run.add_argument("repository_manifest", type=Path)
+    run.add_argument("--pool-dir", type=Path, required=True)
+    run.add_argument("--workspace", type=Path)
+    run.add_argument("--image", default="node:22-bookworm-slim")
+    run.add_argument("--runtime", choices=("docker", "podman"))
     return parser
 
 
@@ -74,6 +87,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             repository = _repository_manifest(args.repository_manifest)
             record = create_isolation_unavailable_record(
                 plan_verification(repository), args.workspace, args.reason
+            )
+            summary_path = write_verification_record(args.pool_dir, record)
+            print(json.dumps({"state": record.overall_state.value, "summary": str(summary_path)}))
+        elif args.command == "run-verification":
+            repository = _repository_manifest(args.repository_manifest)
+            record = run_isolated_verification(
+                repository,
+                plan_verification(repository),
+                image=args.image,
+                runtime=args.runtime,
+                workspace_path=args.workspace,
             )
             summary_path = write_verification_record(args.pool_dir, record)
             print(json.dumps({"state": record.overall_state.value, "summary": str(summary_path)}))
