@@ -1,14 +1,17 @@
 from __future__ import annotations
 
 import json
+import stat
+import subprocess
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
+from pool_harness.acquisition import acquire_repository
 from pool_harness.catalog import load_source_catalog
-from pool_harness.models import RepoManifest, RepoState
+from pool_harness.models import RepoManifest, RepoState, SourceEntry
 from pool_harness.runner import (
     load_existing_manifests,
     load_source_manifest,
@@ -18,6 +21,87 @@ from pool_harness.runner import (
 from pool_harness.statistics import count_repository_stats
 
 CATALOG_PATH = Path(__file__).parents[1] / "configs" / "frontend_source_catalog.json"
+
+
+def _run_git(repo_dir: Path, *arguments: str) -> str:
+    result = subprocess.run(
+        ["git", "-C", str(repo_dir), *arguments],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return result.stdout.strip()
+
+
+def _create_git_fixture(repo_dir: Path) -> str:
+    repo_dir.mkdir()
+    subprocess.run(
+        ["git", "init", "--initial-branch=main", str(repo_dir)], check=True, capture_output=True
+    )
+    (repo_dir / "README.md").write_text("fixture\n", encoding="utf-8")
+    _run_git(repo_dir, "add", "README.md")
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(repo_dir),
+            "-c",
+            "user.name=Pool Harness Test",
+            "-c",
+            "user.email=pool-harness@example.invalid",
+            "commit",
+            "-m",
+            "initial",
+        ],
+        check=True,
+        capture_output=True,
+    )
+    _run_git(repo_dir, "branch", "release")
+    return _run_git(repo_dir, "rev-parse", "release")
+
+
+def test_acquisition_pins_ref_and_creates_immutable_snapshot(tmp_path: Path) -> None:
+    source_repo = tmp_path / "source-repo"
+    expected_sha = _create_git_fixture(source_repo)
+
+    manifest = acquire_repository(
+        SourceEntry(
+            source_id="local-fixture",
+            url=str(source_repo),
+            group="official-libraries",
+            ref="release",
+        ),
+        tmp_path / "pool",
+    )
+
+    snapshot = Path(manifest.source_path or "")
+    assert manifest.commit_sha == expected_sha
+    assert manifest.ref_used == "release"
+    assert manifest.snapshot_immutable is True
+    assert _run_git(snapshot, "rev-parse", "--abbrev-ref", "HEAD") == "HEAD"
+    assert _run_git(snapshot, "remote") == ""
+    assert all(path.stat().st_mode & stat.S_IWUSR == 0 for path in snapshot.rglob("*"))
+
+
+def test_acquisition_ref_failure_leaves_no_partial_snapshot(tmp_path: Path) -> None:
+    source_repo = tmp_path / "source-repo"
+    _create_git_fixture(source_repo)
+    pool_dir = tmp_path / "pool"
+
+    with pytest.raises(RuntimeError, match="requested ref"):
+        acquire_repository(
+            SourceEntry(
+                source_id="failed-fixture",
+                url=str(source_repo),
+                group="official-libraries",
+                ref="missing-ref",
+            ),
+            pool_dir,
+        )
+
+    group_dir = pool_dir / "sources" / "official-libraries"
+    assert not (group_dir / "failed-fixture").exists()
+    assert list(group_dir.glob(".failed-fixture-*")) == []
 
 
 def test_official_source_catalog_is_complete_and_unresolved() -> None:

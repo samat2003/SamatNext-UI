@@ -68,6 +68,7 @@ class RepoManifest:
     log_path: str | None = None
     repair_patch_path: str | None = None
     source_path: str | None = None
+    snapshot_immutable: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -98,4 +99,5 @@ class RepoManifest:
             "log_path": self.log_path,
             "repair_patch_path": self.repair_patch_path,
             "source_path": self.source_path,
+            "snapshot_immutable": self.snapshot_immutable,
         }
