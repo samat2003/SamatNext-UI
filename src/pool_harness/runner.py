@@ -7,6 +7,7 @@ from pathlib import Path
 from .models import SourceEntry, RepoManifest, RepoState
 from .acquisition import acquire_repository
 from .inspector import inspect_repository
+from .statistics import count_repository_stats
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +57,10 @@ def run_pool_acquisition(source_manifest_path: Path, pool_dir: Path) -> list[Rep
             manifest.required_node_version = inspection["engines"].get("node")
             manifest.license_files = inspection["license_files"]
             manifest.declared_license = inspection["declared_license"]
+
+            stats = count_repository_stats(Path(manifest.source_path))
+            manifest.file_count = stats["file_count"]
+            manifest.byte_count = stats["byte_count"]
 
             manifest_path = manifests_dir / f"{manifest.internal_id}.json"
             with open(manifest_path, "w", encoding="utf-8") as f:

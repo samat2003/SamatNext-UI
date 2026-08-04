@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from pool_harness.models import RepoManifest, RepoState
 from pool_harness.runner import load_source_manifest, run_pool_acquisition
+from pool_harness.statistics import count_repository_stats
 
 
 def test_load_source_manifest_jsonl() -> None:
@@ -30,7 +31,14 @@ def test_acquisition_and_inspection_flow() -> None:
         manifest_path.write_text('{"url": "https://github.com/test/smoke", "group": "official-libraries"}\n')
 
         with patch("pool_harness.runner.acquire_repository") as mock_acquire, \
-             patch("pool_harness.runner.inspect_repository") as mock_inspect:
+             patch("pool_harness.runner.inspect_repository") as mock_inspect, \
+             patch("pool_harness.runner.count_repository_stats") as mock_stats:
+
+            mock_stats.return_value = {
+                "file_count": 42,
+                "byte_count": 10240,
+                "file_type_counts": {".ts": 20, ".tsx": 22},
+            }
 
             mock_acquire.return_value = RepoManifest(
                 internal_id="test_001",
@@ -60,6 +68,8 @@ def test_acquisition_and_inspection_flow() -> None:
             assert m.package_manager == "npm"
             assert m.detected_frameworks == ["react"]
             assert m.required_node_version == ">=18"
+            assert m.file_count == 42
+            assert m.byte_count == 10240
 
             saved = json.loads((pool_dir / "manifests" / "repositories" / "test_001.json").read_text())
             assert saved["state"] == "acquired"
@@ -83,3 +93,22 @@ def test_failed_acquisition_records_error_state() -> None:
 
             saved = json.loads((pool_dir / "manifests" / "repositories" / f"failed_{m.internal_id}.json").read_text())
             assert saved["state"] == "unsupported"
+
+
+def test_count_repository_stats(tmp_path: Path) -> None:
+    """Verify file and byte counting skips hidden/dependency directories."""
+    # Create a realistic mini-repo structure
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "index.ts").write_text("export const x = 1;")
+    (tmp_path / "README.md").write_text("# Test Repo")
+    (tmp_path / "node_modules").mkdir()
+    (tmp_path / "node_modules" / "dep.js").write_text("module.exports = {};")
+    (tmp_path / ".git").mkdir()
+    (tmp_path / ".git" / "config").write_text("[core]")
+
+    stats = count_repository_stats(tmp_path)
+
+    assert stats["file_count"] == 2  # index.ts and README.md
+    assert stats["byte_count"] == len("export const x = 1;") + len("# Test Repo")
+    assert stats["file_type_counts"][".ts"] == 1
+    assert stats["file_type_counts"][".md"] == 1
