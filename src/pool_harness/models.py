@@ -50,6 +50,8 @@ class RepoManifest:
     ref_used: str | None = None
     acquired_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     license_files: list[str] = field(default_factory=list)
+    license_evidence_paths: list[str] = field(default_factory=list)
+    license_review_status: str = "pending"
     declared_license: str | None = None
     asset_license_notes: list[str] = field(default_factory=list)
     package_manager: str | None = None
@@ -90,6 +92,8 @@ class RepoManifest:
             "ref_used": self.ref_used,
             "acquired_at": self.acquired_at,
             "license_files": self.license_files,
+            "license_evidence_paths": self.license_evidence_paths,
+            "license_review_status": self.license_review_status,
             "declared_license": self.declared_license,
             "asset_license_notes": self.asset_license_notes,
             "package_manager": self.package_manager,

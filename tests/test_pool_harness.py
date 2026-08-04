@@ -16,8 +16,10 @@ from pool_harness.models import RepoManifest, RepoState, SourceEntry
 from pool_harness.runner import (
     load_existing_manifests,
     load_source_manifest,
+    record_license_evidence,
     run_pool_acquisition,
     write_pool_manifest,
+    write_verification_record,
 )
 from pool_harness.statistics import count_repository_stats
 from pool_harness.verification import (
@@ -298,6 +300,10 @@ def test_acquisition_and_inspection_flow() -> None:
                 "file_type_counts": {".ts": 20, ".tsx": 22},
             }
 
+            source_snapshot = pool_dir / "sources" / "official-libraries" / "test_001"
+            source_snapshot.mkdir(parents=True, exist_ok=True)
+            (source_snapshot / "LICENSE").write_text("MIT\n", encoding="utf-8")
+
             mock_acquire.return_value = RepoManifest(
                 internal_id="test_001",
                 url="https://github.com/test/smoke",
@@ -305,7 +311,7 @@ def test_acquisition_and_inspection_flow() -> None:
                 repo_name="smoke",
                 group="official-libraries",
                 commit_sha="abc123def456",
-                source_path=str(pool_dir / "sources" / "official-libraries" / "test_001"),
+                source_path=str(source_snapshot),
             )
             mock_inspect.return_value = {
                 "package_manager": "npm",
@@ -427,6 +433,9 @@ def test_write_pool_manifest(tmp_path: Path) -> None:
     repo1 = {
         "internal_id": "r1",
         "url": "https://github.com/test/r1",
+        "org": "test",
+        "repo_name": "r1",
+        "commit_sha": "a" * 40,
         "group": "official-libraries",
         "state": "acquired",
         "file_count": 10,
@@ -436,6 +445,9 @@ def test_write_pool_manifest(tmp_path: Path) -> None:
     repo2 = {
         "internal_id": "r2",
         "url": "https://github.com/test/r2",
+        "org": "test",
+        "repo_name": "r2",
+        "commit_sha": "b" * 40,
         "group": "real-applications",
         "state": "build_failed",
         "file_count": 20,
@@ -459,6 +471,97 @@ def test_write_pool_manifest(tmp_path: Path) -> None:
     assert (tmp_path / "pool-manifest.json").exists()
     saved = json.loads((tmp_path / "pool-manifest.json").read_text())
     assert saved["version"] == "1.0.0"
+    assert saved["total_tokens"] == 500
+    assert (tmp_path / "manifests" / "acquisition-index.jsonl").exists()
+
+
+def test_malformed_existing_manifest_is_reported(tmp_path: Path) -> None:
+    manifests_dir = tmp_path / "manifests" / "repositories"
+    manifests_dir.mkdir(parents=True)
+    bad_path = manifests_dir / "broken.json"
+    bad_path.write_text("{not-json", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="malformed repository manifest"):
+        load_existing_manifests(tmp_path)
+
+
+def test_duplicate_source_urls_are_processed_once(tmp_path: Path) -> None:
+    manifest_path = tmp_path / "sources.jsonl"
+    manifest_path.write_text(
+        '{"url": "https://github.com/test/duplicate", "group": "official-libraries"}\n'
+        '{"url": "https://github.com/test/duplicate", "group": "official-libraries"}\n',
+        encoding="utf-8",
+    )
+    acquired = RepoManifest(
+        internal_id="duplicate",
+        url="https://github.com/test/duplicate",
+        org="test",
+        repo_name="duplicate",
+        group="official-libraries",
+        commit_sha="c" * 40,
+    )
+    inspection = {
+        "package_manager": None,
+        "workspace_type": None,
+        "frameworks": [],
+        "component_systems": [],
+        "scripts": {},
+        "engines": {},
+        "license_files": [],
+        "declared_license": None,
+    }
+
+    with (
+        patch("pool_harness.runner.acquire_repository", return_value=acquired) as mock_acquire,
+        patch("pool_harness.runner.inspect_repository", return_value=inspection),
+    ):
+        manifests = run_pool_acquisition(manifest_path, tmp_path / "pool")
+
+    mock_acquire.assert_called_once()
+    assert len(manifests) == 1
+
+
+def test_license_evidence_is_copied_outside_snapshot(tmp_path: Path) -> None:
+    snapshot = tmp_path / "pool" / "sources" / "official-libraries" / "fixture"
+    snapshot.mkdir(parents=True)
+    (snapshot / "LICENSE").write_text("MIT evidence\n", encoding="utf-8")
+    manifest = RepoManifest(
+        internal_id="fixture",
+        url="https://github.com/test/fixture",
+        org="test",
+        repo_name="fixture",
+        group="official-libraries",
+        commit_sha="d" * 40,
+        source_path=str(snapshot),
+        license_files=["LICENSE"],
+    )
+
+    evidence = record_license_evidence(tmp_path / "pool", manifest)
+
+    assert evidence == ["licenses/repository-license-files/fixture/LICENSE"]
+    assert (tmp_path / "pool" / evidence[0]).read_text(encoding="utf-8") == "MIT evidence\n"
+
+
+def test_verification_summary_and_index_are_separate_from_sources(tmp_path: Path) -> None:
+    manifest = RepoManifest(
+        internal_id="fixture",
+        url="https://github.com/test/fixture",
+        org="test",
+        repo_name="fixture",
+        group="official-libraries",
+        commit_sha="e" * 40,
+        package_manager="npm",
+        available_commands={"test": "vitest run"},
+    )
+    record = create_isolation_unavailable_record(
+        plan_verification(manifest), tmp_path / "verification" / "workspace", "runtime unavailable"
+    )
+
+    summary_path = write_verification_record(tmp_path / "pool", record)
+
+    assert summary_path.exists()
+    assert (tmp_path / "pool" / "manifests" / "verification-index.jsonl").exists()
+    assert not (tmp_path / "pool" / "sources").exists()
 
 
 def test_count_repository_stats(tmp_path: Path) -> None:
