@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from .acquisition import acquire_repository
+from .catalog import load_source_catalog
 from .inspector import inspect_repository
 from .models import RepoManifest, RepoState, SourceEntry
 from .statistics import count_repository_stats
@@ -83,19 +84,22 @@ def write_pool_manifest(pool_dir: Path) -> dict[str, Any]:
 def load_source_manifest(path: Path) -> list[SourceEntry]:
     """Load JSONL or JSON source manifest."""
     entries: list[SourceEntry] = []
+    if path.suffix != ".jsonl":
+        with open(path, encoding="utf-8") as f:
+            data: Any = json.load(f)
+        if isinstance(data, dict) and "sources" in data:
+            return load_source_catalog(path)
+        if isinstance(data, list):
+            return [SourceEntry(**item) for item in data]
+        if isinstance(data, dict):
+            return [SourceEntry(**data)]
+        raise ValueError("source manifest must be a JSON object or list")
+
     with open(path, encoding="utf-8") as f:
-        if path.suffix == ".jsonl":
-            for line in f:
-                line = line.strip()
-                if line:
-                    data = json.loads(line)
-                    entries.append(SourceEntry(**data))
-        else:
-            data = json.load(f)
-            if isinstance(data, list):
-                for item in data:
-                    entries.append(SourceEntry(**item))
-            else:
+        for line in f:
+            line = line.strip()
+            if line:
+                data = json.loads(line)
                 entries.append(SourceEntry(**data))
     return entries
 

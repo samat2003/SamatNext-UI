@@ -10,7 +10,7 @@ from .models import RepoManifest, SourceEntry
 def acquire_repository(entry: SourceEntry, pool_dir: Path) -> RepoManifest:
     """Clone repository, pin commit, and return initial manifest."""
     internal_id = (
-        entry.internal_id or f"{entry.group}_{hashlib.sha256(entry.url.encode()).hexdigest()[:8]}"
+        entry.stable_id or f"{entry.group}_{hashlib.sha256(entry.url.encode()).hexdigest()[:8]}"
     )
 
     group_dir = pool_dir / "sources" / entry.group

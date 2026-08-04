@@ -21,6 +21,22 @@ class SourceEntry:
     group: str  # "official-libraries", "official-examples", "real-applications"
     ref: str | None = None  # branch, tag, or commit
     internal_id: str | None = None
+    source_id: str | None = None
+    display_name: str | None = None
+    resolved_commit_sha: str | None = None
+    expected_license: str | None = None
+    license_review_status: str = "pending"
+    related_sources: list[str] = field(default_factory=list)
+    token_target_min: int | None = None
+    token_target_max: int | None = None
+    inclusion_notes: list[str] = field(default_factory=list)
+    exclusion_notes: list[str] = field(default_factory=list)
+    enabled: bool = True
+
+    @property
+    def stable_id(self) -> str | None:
+        """Return the catalog ID, with the legacy internal_id as a fallback."""
+        return self.source_id or self.internal_id
 
 
 @dataclass

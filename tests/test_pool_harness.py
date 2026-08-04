@@ -5,6 +5,9 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
+from pool_harness.catalog import load_source_catalog
 from pool_harness.models import RepoManifest, RepoState
 from pool_harness.runner import (
     load_existing_manifests,
@@ -13,6 +16,40 @@ from pool_harness.runner import (
     write_pool_manifest,
 )
 from pool_harness.statistics import count_repository_stats
+
+CATALOG_PATH = Path(__file__).parents[1] / "configs" / "frontend_source_catalog.json"
+
+
+def test_official_source_catalog_is_complete_and_unresolved() -> None:
+    entries = load_source_catalog(CATALOG_PATH)
+    loaded_by_runner = load_source_manifest(CATALOG_PATH)
+
+    assert len(entries) == 18
+    assert loaded_by_runner[0].stable_id == "shadcn-ui"
+    assert len({entry.stable_id for entry in entries}) == len(entries)
+    assert {entry.group for entry in entries} == {"official-libraries"}
+    assert all(entry.expected_license for entry in entries)
+    assert all(entry.token_target_min is not None for entry in entries)
+    assert all(entry.token_target_max is not None for entry in entries)
+    assert all(entry.resolved_commit_sha is None for entry in entries)
+    assert {entry.stable_id for entry in entries} >= {
+        "shadcn-ui",
+        "radix-primitives",
+        "react-spectrum",
+        "mui",
+        "ant-design-pro-components",
+        "fluent-ui-contrib",
+    }
+
+
+def test_catalog_loader_rejects_invalid_token_range(tmp_path: Path) -> None:
+    catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    catalog["sources"][0]["token_target_max"] = 1
+    path = tmp_path / "invalid-catalog.json"
+    path.write_text(json.dumps(catalog), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="invalid token target bounds"):
+        load_source_catalog(path)
 
 
 def test_load_source_manifest_jsonl() -> None:
