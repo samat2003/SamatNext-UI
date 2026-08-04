@@ -91,7 +91,7 @@ def test_failed_acquisition_records_error_state() -> None:
             assert m.state == RepoState.UNSUPPORTED
             assert "Network timeout" in m.error_summary
 
-            saved = json.loads((pool_dir / "manifests" / "repositories" / f"failed_{m.internal_id}.json").read_text())
+            saved = json.loads((pool_dir / "manifests" / "repositories" / f"{m.internal_id}.json").read_text())
             assert saved["state"] == "unsupported"
 
 
