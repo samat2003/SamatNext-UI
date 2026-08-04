@@ -4,6 +4,7 @@ import json
 import logging
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from .acquisition import acquire_repository
 from .inspector import inspect_repository
@@ -33,13 +34,13 @@ def load_existing_manifests(pool_dir: Path) -> dict[str, RepoManifest]:
     return existing
 
 
-def write_pool_manifest(pool_dir: Path) -> dict:
+def write_pool_manifest(pool_dir: Path) -> dict[str, Any]:
     """Aggregate all repository manifests into a unified pool manifest."""
     manifests_dir = pool_dir / "manifests" / "repositories"
     if not manifests_dir.exists():
         return {}
 
-    repos: list[dict] = []
+    repos: list[dict[str, Any]] = []
     total_files = 0
     total_bytes = 0
     total_tokens = 0
